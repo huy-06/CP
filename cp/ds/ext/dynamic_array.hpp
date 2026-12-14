@@ -16,8 +16,8 @@
 #include <utility>
 #include "../ext/formatter.hpp"
 
-#ifndef CP_DS_VECTOR
-#define CP_DS_VECTOR
+#ifndef CP_DS_DYNAMIC_ARRAY
+#define CP_DS_DYNAMIC_ARRAY
 
 #if defined(__GNUC__) || defined(__clang__)
     #define CP_NOINLINE [[gnu::noinline]]
@@ -164,14 +164,14 @@ template <typename T>
 inline constexpr bool is_trivially_relocatable_v = is_trivially_relocatable<T>::value;
 
 template <typename T, std::size_t InlineCap = 0>
-class vector;
+class dynamic_array;
 
 template <typename T, std::size_t InlineCap>
-struct is_trivially_relocatable<vector<T, InlineCap>> : is_trivially_relocatable<T> {};
+struct is_trivially_relocatable<dynamic_array<T, InlineCap>> : is_trivially_relocatable<T> {};
 
 template <typename T, std::size_t InlineCap>
-class vector {
-    static_assert(!std::is_reference_v<T>, "vector cannot hold references");
+class dynamic_array {
+    static_assert(!std::is_reference_v<T>, "dynamic_array cannot hold references");
 
 public:
     using value_type             = T;
@@ -268,7 +268,7 @@ private:
 
     [[nodiscard]] size_type next_cap(size_type min_cap) const {
         if (min_cap > max_size()) [[unlikely]] {
-            throw std::length_error("vector: capacity overflow");
+            throw std::length_error("dynamic_array: capacity overflow");
         }
         size_type doubled = static_cast<size_type>(_cap) * 2;
         if constexpr (InlineCap == 0) {
@@ -282,7 +282,7 @@ private:
     void reallocate(size_type min_new_cap) {
         if (min_new_cap <= _cap) return;
         if (min_new_cap > max_size()) [[unlikely]] {
-            throw std::length_error("vector: capacity overflow");
+            throw std::length_error("dynamic_array: capacity overflow");
         }
 
         if constexpr (InlineCap > 0) {
@@ -345,26 +345,26 @@ private:
     }
 
 public:
-    vector() noexcept = default;
+    dynamic_array() noexcept = default;
 
-    explicit vector(size_type count) {
+    explicit dynamic_array(size_type count) {
         resize(count);
     }
 
-    vector(size_type count, const T& value) {
+    dynamic_array(size_type count, const T& value) {
         assign(count, value);
     }
 
     template <std::input_iterator InputIt>
-    vector(InputIt first, InputIt last) {
+    dynamic_array(InputIt first, InputIt last) {
         assign(first, last);
     }
 
-    vector(std::initializer_list<T> init) {
+    dynamic_array(std::initializer_list<T> init) {
         assign(init.begin(), init.end());
     }
 
-    vector(const vector& rhs) {
+    dynamic_array(const dynamic_array& rhs) {
         if (rhs._siz == 0) return;
         if (rhs._siz > InlineCap) {
             size_type actual_cap = 0;
@@ -384,7 +384,7 @@ public:
         _siz = rhs._siz;
     }
 
-    vector(vector&& rhs) noexcept(InlineCap == 0 || std::is_nothrow_move_constructible_v<T>) {
+    dynamic_array(dynamic_array&& rhs) noexcept(InlineCap == 0 || std::is_nothrow_move_constructible_v<T>) {
         if (!rhs.is_inline()) {
             _storage.heap = rhs._storage.heap;
             _siz = rhs._siz;
@@ -401,14 +401,14 @@ public:
         }
     }
 
-    ~vector() noexcept {
+    ~dynamic_array() noexcept {
         destroy_elements();
         if (!is_inline()) {
             free_buf(_storage.heap, _cap);
         }
     }
 
-    vector& operator=(const vector& rhs) {
+    dynamic_array& operator=(const dynamic_array& rhs) {
         if (this == &rhs) return *this;
         if (rhs._siz > _cap) {
             clear();
@@ -430,7 +430,7 @@ public:
         return *this;
     }
 
-    vector& operator=(vector&& rhs) noexcept(InlineCap == 0 || std::is_nothrow_move_constructible_v<T>) {
+    dynamic_array& operator=(dynamic_array&& rhs) noexcept(InlineCap == 0 || std::is_nothrow_move_constructible_v<T>) {
         if (this == &rhs) return *this;
         destroy_elements();
         if (!is_inline()) {
@@ -456,7 +456,7 @@ public:
         return *this;
     }
 
-    vector& operator=(std::initializer_list<T> init) {
+    dynamic_array& operator=(std::initializer_list<T> init) {
         assign(init.begin(), init.end());
         return *this;
     }
@@ -480,12 +480,12 @@ public:
     }
 
     [[nodiscard]] reference at(size_type pos) {
-        if (pos >= _siz) [[unlikely]] throw std::out_of_range("vector::at");
+        if (pos >= _siz) [[unlikely]] throw std::out_of_range("dynamic_array::at");
         return data()[pos];
     }
 
     [[nodiscard]] const_reference at(size_type pos) const {
-        if (pos >= _siz) [[unlikely]] throw std::out_of_range("vector::at");
+        if (pos >= _siz) [[unlikely]] throw std::out_of_range("dynamic_array::at");
         return data()[pos];
     }
 
@@ -751,7 +751,7 @@ public:
         return p + idx;
     }
 
-    void swap(vector& rhs) noexcept(InlineCap == 0 || std::is_nothrow_swappable_v<T>) {
+    void swap(dynamic_array& rhs) noexcept(InlineCap == 0 || std::is_nothrow_swappable_v<T>) {
         if (this == &rhs) return;
         if (!is_inline() && !rhs.is_inline()) {
             std::swap(_storage.heap, rhs._storage.heap);
@@ -759,20 +759,20 @@ public:
             std::swap(_cap, rhs._cap);
             return;
         }
-        vector tmp(std::move(rhs));
+        dynamic_array tmp(std::move(rhs));
         rhs = std::move(*this);
         *this = std::move(tmp);
     }
 
-    friend void swap(vector& lhs, vector& rhs) noexcept(noexcept(lhs.swap(rhs))) {
+    friend void swap(dynamic_array& lhs, dynamic_array& rhs) noexcept(noexcept(lhs.swap(rhs))) {
         lhs.swap(rhs);
     }
 
-    friend bool operator==(const vector& lhs, const vector& rhs) {
+    friend bool operator==(const dynamic_array& lhs, const dynamic_array& rhs) {
         return lhs._siz == rhs._siz && std::equal(lhs.begin(), lhs.end(), rhs.begin());
     }
 
-    friend auto operator<=>(const vector& lhs, const vector& rhs) {
+    friend auto operator<=>(const dynamic_array& lhs, const dynamic_array& rhs) {
         return std::lexicographical_compare_three_way(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
     }
 };
@@ -782,7 +782,7 @@ public:
 namespace alg {
 
 template <typename T, std::size_t InlineCap>
-void swap(ds::vector<T, InlineCap>& lhs, ds::vector<T, InlineCap>& rhs) noexcept(noexcept(lhs.swap(rhs))) {
+void swap(ds::dynamic_array<T, InlineCap>& lhs, ds::dynamic_array<T, InlineCap>& rhs) noexcept(noexcept(lhs.swap(rhs))) {
     lhs.swap(rhs);
 }
 
@@ -791,8 +791,8 @@ void swap(ds::vector<T, InlineCap>& lhs, ds::vector<T, InlineCap>& rhs) noexcept
 namespace internal {
 
 template <typename... Args>
-struct formatter<ds::vector<Args...>> {
-    static void print(std::ostream& os, const ds::vector<Args...>& v) {
+struct formatter<ds::dynamic_array<Args...>> {
+    static void print(std::ostream& os, const ds::dynamic_array<Args...>& v) {
         open_bracket(os, "[");
         bool first = true;
         for (const auto& x : v) {
