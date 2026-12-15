@@ -1,7 +1,13 @@
-#include "alg.hpp"
+#ifndef CP_CPPX_LIBRARY
+#define CP_CPPX_LIBRARY
+
+#include "types.hpp"
 #include "read.hpp"
 #include "write.hpp"
-#include "std.hpp"
-#include "utils.hpp"
-#include "define.hpp"
+#include "ops.hpp"
+#include "algo.hpp"
+#include "macros.hpp"
+
 using namespace cp;
+
+#endif // CP_CPPX_LIBRARY

@@ -1,7 +1,7 @@
-#include "../../../ds/num/mod/combinatorics.hpp"
+#include "../../../ds/math/mod/combinatorics.hpp"
 
-#ifndef CP_ALG_LAGRANGE
-#define CP_ALG_LAGRANGE
+#ifndef CP_ALG_MATH_POLY_LAGRANGE
+#define CP_ALG_MATH_POLY_LAGRANGE
 namespace cp {
 namespace alg {
 namespace math {

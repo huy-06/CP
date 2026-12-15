@@ -1,7 +1,7 @@
 #include "pow_mod.hpp"
 
-#ifndef CP_ALG_MATH_MOD_PRIME_ROOT
-#define CP_ALG_MATH_MOD_PRIME_ROOT
+#ifndef CP_ALG_MATH_MOD_PRIMITIVE_ROOT
+#define CP_ALG_MATH_MOD_PRIMITIVE_ROOT
 namespace cp {
 namespace alg {
 namespace math {

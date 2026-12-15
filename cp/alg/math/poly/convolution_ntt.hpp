@@ -3,12 +3,12 @@
 #include <bit> // Needed for std::countr_zero
 #include "../../bit/bit_ceil.hpp"
 #include "../mod/primitive_root.hpp"
-#include "../mod/inverse.hpp"
+#include "../mod/mod_inverse.hpp"
 #include "../mod/safe_mod.hpp"
-#include "../../../ds/num/mod/static.hpp"
+#include "../../../ds/math/mod/static_modint.hpp"
 
-#ifndef CP_ALG_MATH_POLYNOMIAL_CONVOLUTION_NTT
-#define CP_ALG_MATH_POLYNOMIAL_CONVOLUTION_NTT
+#ifndef CP_ALG_MATH_POLY_CONVOLUTION_NTT
+#define CP_ALG_MATH_POLY_CONVOLUTION_NTT
 namespace cp {
 
 namespace internal {
@@ -241,7 +241,7 @@ constexpr std::vector<Tp> convolution(const std::vector<Tp>& a, const std::vecto
     int m = static_cast<int>(b.size());
     if (!n || !m) return {};
 
-    using mint = ds::static_mod_int<mod>;
+    using mint = ds::static_modint<mod>;
     std::vector<mint> a2(n), b2(m);
     for (int i = 0; i < n; i++) a2[i] = mint(a[i]);
     for (int i = 0; i < m; i++) b2[i] = mint(b[i]);
@@ -272,8 +272,8 @@ constexpr std::vector<mint> convolution(const std::vector<mint>& a, const std::v
     auto c2 = convolution<MOD2>(a_ll, b_ll);
     auto c3 = convolution<MOD3>(a_ll, b_ll);
 
-    static constexpr unsigned long long inv1_2 = inverse(MOD1, MOD2).second;
-    static constexpr unsigned long long inv12_3 = inverse(MOD1 * MOD2, MOD3).second;
+    static constexpr unsigned long long inv1_2 = mod_inverse(MOD1, MOD2).second;
+    static constexpr unsigned long long inv12_3 = mod_inverse(MOD1 * MOD2, MOD3).second;
 
     int siz = n + m - 1;
     std::vector<mint> res(siz);
@@ -313,9 +313,9 @@ constexpr std::vector<long long> convolution(const std::vector<long long>& a, co
     static constexpr unsigned long long M1M2 = MOD1 * MOD2;
     static constexpr unsigned long long M1M2M3 = MOD1 * MOD2 * MOD3;
 
-    static constexpr unsigned long long i1 = inverse(MOD2 * MOD3, MOD1).second;
-    static constexpr unsigned long long i2 = inverse(MOD1 * MOD3, MOD2).second;
-    static constexpr unsigned long long i3 = inverse(MOD1 * MOD2, MOD3).second;
+    static constexpr unsigned long long i1 = mod_inverse(MOD2 * MOD3, MOD1).second;
+    static constexpr unsigned long long i2 = mod_inverse(MOD1 * MOD3, MOD2).second;
+    static constexpr unsigned long long i3 = mod_inverse(MOD1 * MOD2, MOD3).second;
         
     auto c1 = convolution<MOD1>(a, b);
     auto c2 = convolution<MOD2>(a, b);

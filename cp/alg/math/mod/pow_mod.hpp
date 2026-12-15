@@ -1,8 +1,8 @@
 #include <concepts>
 #include "safe_mul.hpp"
 
-#ifndef CP_ALG_MOD_POW_MOD
-#define CP_ALG_MOD_POW_MOD
+#ifndef CP_ALG_MATH_MOD_POW_MOD
+#define CP_ALG_MATH_MOD_POW_MOD
 namespace cp {
 namespace alg {
 namespace math {

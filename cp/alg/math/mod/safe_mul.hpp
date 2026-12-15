@@ -1,7 +1,7 @@
 #include "safe_mod.hpp"
 
-#ifndef CP_ALG_MOD_SAFE_MUL
-#define CP_ALG_MOD_SAFE_MUL
+#ifndef CP_ALG_MATH_MOD_SAFE_MUL
+#define CP_ALG_MATH_MOD_SAFE_MUL
 namespace cp {
 namespace alg {
 namespace math {

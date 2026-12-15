@@ -1,8 +1,8 @@
 #include <cmath>
 #include <type_traits>
 
-#ifndef CP_ALG_ARITHMETIC
-#define CP_ALG_ARITHMETIC
+#ifndef CP_ALG_MATH_ARITH_ARITHMETIC
+#define CP_ALG_MATH_ARITH_ARITHMETIC
 namespace cp {
 namespace alg {
 namespace math {

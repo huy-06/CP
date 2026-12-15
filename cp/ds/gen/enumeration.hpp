@@ -41,8 +41,8 @@ struct subarrays {
             return *this;
         }
 
-        bool operator!=(const iterator& other) const {
-            return done != other.done;
+        bool operator!=(const iterator& rhs) const {
+            return done != rhs.done;
         }
     };
 
@@ -81,8 +81,8 @@ struct subsets {
             return *this;
         }
 
-        bool operator!=(const iterator& other) const {
-            return mask != other.mask;
+        bool operator!=(const iterator& rhs) const {
+            return mask != rhs.mask;
         }
     };
 
@@ -138,8 +138,8 @@ struct unique_subsets {
             return *this;
         }
 
-        bool operator!=(const iterator& other) const {
-            return done != other.done;
+        bool operator!=(const iterator& rhs) const {
+            return done != rhs.done;
         }
     };
 
@@ -177,8 +177,8 @@ struct permutations {
             return *this;
         }
 
-        bool operator!=(const iterator& other) const {
-            return done != other.done;
+        bool operator!=(const iterator& rhs) const {
+            return done != rhs.done;
         }
     };
 
@@ -199,7 +199,7 @@ struct combinations {
     const std::vector<Tp>& a;
     int k;
 
-    combinations(const std::vector<Tp>& arr, int k_) : a(arr), k(k_) {}
+    combinations(const std::vector<Tp>& arr, int _k) : a(arr), k(_k) {}
 
     struct iterator {
         const std::vector<Tp>& a;
@@ -208,8 +208,8 @@ struct combinations {
         std::vector<Tp> cur;
         bool done;
 
-        iterator(const std::vector<Tp>& arr, int k_, bool is_end)
-            : a(arr), n(arr.size()), k(k_), done(is_end) {
+        iterator(const std::vector<Tp>& arr, int _k, bool is_end)
+            : a(arr), n(arr.size()), k(_k), done(is_end) {
             if (!done) {
                 if (k < 0 || k > n) { done = true; return; }
                 sel.assign(n, false);
@@ -232,8 +232,8 @@ struct combinations {
             return *this;
         }
 
-        bool operator!=(const iterator& other) const {
-            return done != other.done;
+        bool operator!=(const iterator& rhs) const {
+            return done != rhs.done;
         }
     };
 
@@ -254,7 +254,7 @@ struct arrangements {
     std::vector<Tp> a;
     int k;
 
-    arrangements(std::vector<Tp> arr, int k_) : a(std::move(arr)), k(k_) {
+    arrangements(std::vector<Tp> arr, int _k) : a(std::move(arr)), k(_k) {
         std::ranges::sort(a);
     }
 
@@ -264,8 +264,8 @@ struct arrangements {
         bool done;
         std::vector<Tp> cur;
 
-        iterator(std::vector<Tp> arr, int k_, bool is_end)
-            : a(std::move(arr)), n(a.size()), k(k_), done(is_end) {
+        iterator(std::vector<Tp> arr, int _k, bool is_end)
+            : a(std::move(arr)), n(a.size()), k(_k), done(is_end) {
             if (!done && (k < 0 || k > n)) done = true;
         }
 
@@ -283,8 +283,8 @@ struct arrangements {
             return *this;
         }
 
-        bool operator!=(const iterator& other) const {
-            return done != other.done;
+        bool operator!=(const iterator& rhs) const {
+            return done != rhs.done;
         }
     };
 
@@ -329,8 +329,8 @@ struct base_k {
             return *this;
         }
 
-        bool operator!=(const iterator& other) const {
-            return done != other.done;
+        bool operator!=(const iterator& rhs) const {
+            return done != rhs.done;
         }
     };
 
@@ -362,8 +362,8 @@ struct masks {
             ++mask; return *this;
         }
 
-        bool operator!=(const iterator& other) const {
-            return mask != other.mask;
+        bool operator!=(const iterator& rhs) const {
+            return mask != rhs.mask;
         }
     };
 
@@ -398,8 +398,8 @@ struct submasks {
             return *this;
         }
 
-        bool operator!=(const iterator& other) const {
-            return done != other.done;
+        bool operator!=(const iterator& rhs) const {
+            return done != rhs.done;
         }
     };
 

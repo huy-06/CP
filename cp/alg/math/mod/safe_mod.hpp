@@ -1,8 +1,8 @@
 // #include "../../../init/optimize.hpp"
 #include "../../../ds/ext/make_unsigned.hpp"
 
-#ifndef CP_ALG_MOD_SAFE_MOD
-#define CP_ALG_MOD_SAFE_MOD
+#ifndef CP_ALG_MATH_MOD_SAFE_MOD
+#define CP_ALG_MATH_MOD_SAFE_MOD
 namespace cp {
 namespace alg {
 namespace math {

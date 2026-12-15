@@ -1,46 +1,48 @@
-#include <vector>
 #include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
 
 #ifndef CP_CPPX_READ
 #define CP_CPPX_READ
 
 namespace cp {
 
-int64_t nint() {
+inline int64_t nint() {
     int64_t x;
-    if (!(std::cin >> x)) exit(0);
+    if (!(std::cin >> x)) std::exit(0);
     return x;
 }
 
-long double nfloat() {
+inline long double nfloat() {
     long double x;
-    if (!(std::cin >> x)) exit(0);
+    if (!(std::cin >> x)) std::exit(0);
     return x;
 }
 
-std::string nstr() {
+inline std::string nstr() {
     std::string x;
-    if (!(std::cin >> x)) exit(0);
+    if (!(std::cin >> x)) std::exit(0);
     return x;
 }
 
-std::string nline() {
+inline std::string nline() {
     std::string x;
     while (std::getline(std::cin, x) && x.empty());
-    if (x.empty()) exit(0);
+    if (x.empty()) std::exit(0);
     return x;
 }
 
-std::pair<int64_t, int64_t> npii() {
-    std::pair<int64_t, int64_t> p;
-    p.first = nint();
-    p.second = nint();
-    return p;
+inline std::pair<int64_t, int64_t> npii() {
+    int64_t first = nint();
+    int64_t second = nint();
+    return {first, second};
 }
 
-std::vector<int64_t> nvi() {
+inline std::vector<int64_t> nvi() {
     std::string x = nline();
     std::stringstream ss(x);
     std::vector<int64_t> v;
@@ -51,16 +53,16 @@ std::vector<int64_t> nvi() {
     return v;
 }
 
-std::vector<int64_t> nvi(const int& n, const int64_t& off = 0) {
+inline std::vector<int64_t> nvi(int64_t n, int64_t off = 0) {
     std::vector<int64_t> v;
-    v.reserve(n);
-    for (int i = 0; i < n; ++i) {
+    v.reserve(static_cast<std::size_t>(n));
+    for (int64_t i = 0; i < n; ++i) {
         v.push_back(nint() - off);
     }
     return v;
 }
 
-std::vector<std::string> nvs() {
+inline std::vector<std::string> nvs() {
     std::string x = nline();
     std::stringstream ss(x);
     std::vector<std::string> v;
@@ -71,16 +73,16 @@ std::vector<std::string> nvs() {
     return v;
 }
 
-std::vector<std::string> nvs(const int& n) {
+inline std::vector<std::string> nvs(int64_t n) {
     std::vector<std::string> v;
-    v.reserve(n);
-    for (int i = 0; i < n; ++i) {
+    v.reserve(static_cast<std::size_t>(n));
+    for (int64_t i = 0; i < n; ++i) {
         v.push_back(nstr());
     }
     return v;
 }
 
-std::vector<long double> nvf() {
+inline std::vector<long double> nvf() {
     std::string x = nline();
     std::stringstream ss(x);
     std::vector<long double> v;
@@ -91,46 +93,47 @@ std::vector<long double> nvf() {
     return v;
 }
 
-std::vector<long double> nvf(const int& n) {
+inline std::vector<long double> nvf(int64_t n) {
     std::vector<long double> v;
-    v.reserve(n); 
-    for (int i = 0; i < n; ++i) {
+    v.reserve(static_cast<std::size_t>(n));
+    for (int64_t i = 0; i < n; ++i) {
         v.push_back(nfloat());
     }
     return v;
 }
 
-std::vector<std::pair<int64_t, int64_t>> nvii(const int& n, const int64_t& off = 0) {
+inline std::vector<std::pair<int64_t, int64_t>> nvii(int64_t n, int64_t off = 0) {
     std::vector<std::pair<int64_t, int64_t>> v;
-    v.reserve(n);
-    for (int i = 0; i < n; ++i) {
+    v.reserve(static_cast<std::size_t>(n));
+    for (int64_t i = 0; i < n; ++i) {
         int64_t x = nint() - off;
         int64_t y = nint() - off;
-        v.push_back({x, y});
+        v.emplace_back(x, y);
     }
     return v;
 }
 
-std::vector<std::vector<int64_t>> nvvi(const int& n) {
+inline std::vector<std::vector<int64_t>> nvvi(int64_t n) {
     std::vector<std::vector<int64_t>> v;
-    v.reserve(n);
-    for (int i = 0; i < n; ++i) {
+    v.reserve(static_cast<std::size_t>(n));
+    for (int64_t i = 0; i < n; ++i) {
         v.push_back(nvi());
     }
     return v;
 }
 
 namespace internal {
-    template <typename Tp>
-    void read(Tp& x) {
-        if (!(std::cin >> x)) exit(0);
-    }
 
-    template <typename... Args>
-    void read(Args&... args) {
-    	using expander = int32_t[];
-    	(void)expander{0, ((void) read(args), 0)...};
-    }
+template <typename Tp>
+void read(Tp& x) {
+    if (!(std::cin >> x)) std::exit(0);
+}
+
+template <typename... Args>
+void read(Args&... args) {
+    (read(args), ...);
+}
+
 } // namespace internal
 
 } // namespace cp
@@ -139,4 +142,4 @@ namespace internal {
 #define strs(...) std::string __VA_ARGS__; cp::internal::read(__VA_ARGS__)
 #define floats(...) long double __VA_ARGS__; cp::internal::read(__VA_ARGS__)
 
-#endif
+#endif // CP_CPPX_READ

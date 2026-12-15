@@ -3,10 +3,10 @@
 #include <cmath>
 #include <algorithm>
 #include "../../../cst/real.hpp"
-#include "../../../ds/num/mod/static.hpp"
+#include "../../../ds/math/mod/static_modint.hpp"
 
-#ifndef CP_ALG_MATH_POLYNOMIAL_CONVOLUTION_FFT
-#define CP_ALG_MATH_POLYNOMIAL_CONVOLUTION_FFT
+#ifndef CP_ALG_MATH_POLY_CONVOLUTION_FFT
+#define CP_ALG_MATH_POLY_CONVOLUTION_FFT
 namespace cp {
 
 namespace internal {
@@ -106,12 +106,12 @@ template <auto mod>
 #else
 template <unsigned long long mod>
 #endif
-std::vector<ds::static_mod_int<mod>>
+std::vector<ds::static_modint<mod>>
     convolution(
-        const std::vector<ds::static_mod_int<mod>>& a, 
-        const std::vector<ds::static_mod_int<mod>>& b) {
+        const std::vector<ds::static_modint<mod>>& a, 
+        const std::vector<ds::static_modint<mod>>& b) {
 
-    using mint = ds::static_mod_int<mod>;
+    using mint = ds::static_modint<mod>;
 
     std::vector<mint> res;
     if (a.empty() || b.empty()) return res;
