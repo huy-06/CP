@@ -1,5 +1,6 @@
 #include <filesystem>
 #include <string>
+#include <cstdlib>
 
 #ifdef _WIN32
     #define WIN32_LEAN_AND_MEAN
@@ -8,6 +9,7 @@
 #else
     #include <unistd.h>
     #include <sys/types.h>
+    #include <stdlib.h>
 #endif
 
 #ifndef CP_INIT_RUNNER_PLATFORM_HPP
@@ -60,6 +62,22 @@ inline fs::path get_temp_dir() {
 #endif
     }
     return p;
+}
+
+inline void set_env_var(const std::string& name, const std::string& value) {
+#ifdef _WIN32
+    _putenv_s(name.c_str(), value.c_str());
+#else
+    setenv(name.c_str(), value.c_str(), 1);
+#endif
+}
+
+inline void unset_env_var(const std::string& name) {
+#ifdef _WIN32
+    _putenv_s(name.c_str(), "");
+#else
+    unsetenv(name.c_str());
+#endif
 }
 
 } // namespace platform

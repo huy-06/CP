@@ -1,22 +1,26 @@
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdlib>
+#include <fstream>
 #include <iostream>
+#include <sstream>
+#include <streambuf>
 #include <string>
 #include <string_view>
 #include <vector>
-#include <cstdlib>
-#include <chrono>
-#include <sstream>
-#include <cmath>
-#include <algorithm>
+
+#include "runner_modules/config.hpp"
 
 #ifdef _WIN32
     #define WIN32_LEAN_AND_MEAN
     #include <windows.h>
 #else
-    #include <unistd.h>
-    #include <sys/wait.h>
-    #include <sys/types.h>
     #include <fcntl.h>
     #include <signal.h>
+    #include <sys/types.h>
+    #include <sys/wait.h>
+    #include <unistd.h>
 #endif
 
 #ifndef CP_INIT_JUDGE_HPP
@@ -24,9 +28,10 @@
 
 namespace cp {
 namespace init {
-namespace judge {
 
-struct run_result {
+namespace detail {
+
+struct judge_run_result {
     int exit_code = 0;
     bool is_timeout = false;
     double time_taken = 0.0;
@@ -34,27 +39,9 @@ struct run_result {
     std::string error_output;
 };
 
-inline std::string get_sol_path() {
-    const char* env = std::getenv("CP_SOL_EXE");
-    if (env && env[0] != '\0') return std::string(env);
-    return "";
-}
-
-inline double get_default_timeout() {
-    const char* env = std::getenv("CP_TIME_LIMIT");
-    if (env && env[0] != '\0') {
-        try {
-            return std::stod(env);
-        } catch (...) {}
-    }
-    return 5.0;
-}
-
-inline double total_sol_time = 0.0;
-
 #ifdef _WIN32
-inline run_result execute_process(const std::string& exe_path, const std::string& input, double timeout_sec) {
-    run_result res;
+inline judge_run_result execute_sol_process(const std::string& exe_path, const std::string& input, double timeout_sec) {
+    judge_run_result res;
     char temp_dir[MAX_PATH];
     GetTempPathA(MAX_PATH, temp_dir);
     char in_file[MAX_PATH], out_file[MAX_PATH], err_file[MAX_PATH];
@@ -66,7 +53,7 @@ inline run_result execute_process(const std::string& exe_path, const std::string
         HANDLE h_in_write = CreateFileA(in_file, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
         if (h_in_write != INVALID_HANDLE_VALUE) {
             DWORD written = 0;
-            WriteFile(h_in_write, input.data(), (DWORD)input.size(), &written, NULL);
+            WriteFile(h_in_write, input.data(), static_cast<DWORD>(input.size()), &written, NULL);
             CloseHandle(h_in_write);
         }
     }
@@ -109,7 +96,7 @@ inline run_result execute_process(const std::string& exe_path, const std::string
         return res;
     }
 
-    DWORD timeout_ms = (DWORD)(timeout_sec * 1000);
+    DWORD timeout_ms = static_cast<DWORD>(timeout_sec * 1000);
     DWORD wait_res = WaitForSingleObject(pi.hProcess, timeout_ms);
     auto end_time = std::chrono::steady_clock::now();
     res.time_taken = std::chrono::duration<double>(end_time - start_time).count();
@@ -122,7 +109,7 @@ inline run_result execute_process(const std::string& exe_path, const std::string
     } else {
         DWORD code = 0;
         GetExitCodeProcess(pi.hProcess, &code);
-        res.exit_code = (int)code;
+        res.exit_code = static_cast<int>(code);
     }
 
     CloseHandle(pi.hProcess);
@@ -133,7 +120,7 @@ inline run_result execute_process(const std::string& exe_path, const std::string
         if (h == INVALID_HANDLE_VALUE) return "";
         DWORD sz = GetFileSize(h, NULL);
         std::string s;
-        if (sz > 0) {
+        if (sz > 0 && sz != INVALID_FILE_SIZE) {
             s.resize(sz);
             DWORD read = 0;
             ReadFile(h, s.data(), sz, &read, NULL);
@@ -149,8 +136,8 @@ inline run_result execute_process(const std::string& exe_path, const std::string
     return res;
 }
 #else
-inline run_result execute_process(const std::string& exe_path, const std::string& input, double timeout_sec) {
-    run_result res;
+inline judge_run_result execute_sol_process(const std::string& exe_path, const std::string& input, double timeout_sec) {
+    judge_run_result res;
     char in_tmpl[] = "/tmp/j_in_XXXXXX";
     char out_tmpl[] = "/tmp/j_out_XXXXXX";
     char err_tmpl[] = "/tmp/j_err_XXXXXX";
@@ -160,6 +147,9 @@ inline run_result execute_process(const std::string& exe_path, const std::string
     int fd_err = mkstemp(err_tmpl);
 
     if (fd_in < 0 || fd_out < 0 || fd_err < 0) {
+        if (fd_in >= 0) { close(fd_in); unlink(in_tmpl); }
+        if (fd_out >= 0) { close(fd_out); unlink(out_tmpl); }
+        if (fd_err >= 0) { close(fd_err); unlink(err_tmpl); }
         res.exit_code = -1;
         res.error_output = "failed to create temp files";
         return res;
@@ -185,7 +175,7 @@ inline run_result execute_process(const std::string& exe_path, const std::string
         dup2(fd_out, STDOUT_FILENO);
         dup2(fd_err, STDERR_FILENO);
         close(fd_in); close(fd_out); close(fd_err);
-        execl(exe_path.c_str(), exe_path.c_str(), (char*)NULL);
+        execl(exe_path.c_str(), exe_path.c_str(), static_cast<char*>(NULL));
         _exit(127);
     }
 
@@ -194,7 +184,7 @@ inline run_result execute_process(const std::string& exe_path, const std::string
     close(fd_err);
 
     int status = 0;
-    int timeout_ms = (int)(timeout_sec * 1000);
+    int timeout_ms = static_cast<int>(timeout_sec * 1000);
     int elapsed_ms = 0;
     bool done = false;
 
@@ -245,100 +235,423 @@ inline run_result execute_process(const std::string& exe_path, const std::string
 }
 #endif
 
-// Báo kết quả AC (Exit code 0)
-[[noreturn]] inline void accept(std::string_view msg = "") {
-    if (!msg.empty()) std::cout << msg << "\n";
-    std::exit(0);
-}
+} // namespace detail
 
-// Báo kết quả WA (Exit code 1)
-[[noreturn]] inline void wrong_answer(std::string_view msg = "") {
-    if (!msg.empty()) std::cerr << msg << "\n";
-    std::exit(1);
-}
+/**
+ * @brief Lớp hỗ trợ viết Checker và Custom Judge đồng bộ với std::cin / std::cout.
+ *
+ * Dùng `using judge = cp::init::judge;` rồi gọi trực tiếp qua `judge::...`.
+ * - Trong Checker: không cần `argc, argv`; `std::cin` mặc định trỏ vào `out`
+ *   (hoặc cấu hình `checker_default_stream` trong `config.hpp`), có thể chuyển bằng
+ *   `judge::use_in()`, `judge::use_out()`, `judge::use_ans()` hoặc đọc thẳng qua
+ *   `judge::in`, `judge::out`, `judge::ans`.
+ * - Trong Judge: ghi input bằng `std::cout << ...` (hoặc `judge::io << ...`),
+ *   gọi `judge::run()`, sau đó đọc output của solution bằng `std::cin >> ...`
+ *   (hoặc `judge::io >> ...`). Nếu gọi `judge::run()` tiếp mà chưa ghi input mới,
+ *   output của lần chạy trước sẽ tự động được làm input cho lần chạy kế tiếp.
+ */
+class judge {
+public:
+    using run_result = detail::judge_run_result;
 
-// Báo kết quả RTE (Exit code 2)
-[[noreturn]] inline void runtime_error(std::string_view msg = "") {
-    if (!msg.empty()) std::cerr << msg << "\n";
-    std::exit(2);
-}
+    // Streams dành cho Checker mode
+    inline static std::ifstream in;
+    inline static std::ifstream out;
+    inline static std::ifstream ans;
 
-// Báo kết quả TLE (Exit code 3)
-[[noreturn]] inline void time_limit_exceeded(std::string_view msg = "") {
-    if (!msg.empty()) std::cerr << msg << "\n";
-    std::exit(3);
-}
+    // Proxy cho phép dùng judge::io << ... / judge::io >> ... tách biệt khi cần
+    class io_proxy {
+    public:
+        template <typename Tp>
+        io_proxy& operator<<(const Tp& val) {
+            state().input_buf << val;
+            return *this;
+        }
 
-// Chạy solution với input.
-// Tự động exit(3) nếu TLE, exit(2) nếu RTE khi auto_check = true.
-inline run_result call(const std::string& input, double timeout = -1.0, bool auto_check = true) {
-    std::string sol_exe = get_sol_path();
-    if (sol_exe.empty()) {
-        std::cerr << "judge error: solution executable path not specified (CP_SOL_EXE not set)\n";
+        io_proxy& operator<<(std::ostream& (*manip)(std::ostream&)) {
+            state().input_buf << manip;
+            return *this;
+        }
+
+        template <typename Tp>
+        io_proxy& operator>>(Tp& val) {
+            current_read_stream() >> val;
+            return *this;
+        }
+
+        explicit operator bool() const noexcept {
+            return static_cast<bool>(current_read_stream());
+        }
+    };
+
+    inline static io_proxy io{};
+
+    // Khởi tạo thủ công khi chạy Checker ngoài Runner (tương thích argv[1..3])
+    static void init(int argc, char* argv[]) {
+        auto& s = state();
+        s.mode = mode_t::checker;
+        save_orig_stdio();
+        if (argc > 1 && argv[1]) open_stream(in, argv[1]);
+        if (argc > 2 && argv[2]) open_stream(out, argv[2]);
+        if (argc > 3 && argv[3]) open_stream(ans, argv[3]);
+        if (runner::config::judge_auto_stdio) {
+            apply_default_checker_stream();
+        }
+    }
+
+    // Chuyển hướng std::cin trong Checker mode
+    static void use_in() { switch_cin(in); }
+    static void use_out() { switch_cin(out); }
+    static void use_ans() { switch_cin(ans); }
+
+    static void rewind_in() { rewind_stream(in); }
+    static void rewind_out() { rewind_stream(out); }
+    static void rewind_ans() { rewind_stream(ans); }
+
+    static void reset_stdio() {
+        auto& s = state();
+        if (s.orig_cin_buf) {
+            std::cin.rdbuf(s.orig_cin_buf);
+            std::cin.clear();
+        }
+        if (s.orig_cout_buf) {
+            std::cout.rdbuf(s.orig_cout_buf);
+            std::cout.clear();
+        }
+    }
+
+    // Kiểm tra luồng đọc hiện tại (hoặc stream chỉ định) đã hết token chưa
+    static bool eof(std::istream& is) {
+        is >> std::ws;
+        return is.eof();
+    }
+
+    static bool eof() {
+        return eof(current_read_stream());
+    }
+
+    // Đẩy thủ công output lần chạy trước vào input buffer để nối thêm dữ liệu
+    static void pipe() {
+        auto& s = state();
+        if (s.has_last_out) {
+            s.input_buf.clear();
+            s.input_buf << s.last_out;
+        }
+    }
+
+    // Chạy solution với input thu từ std::cout / judge::io, hoặc auto-pipe output cũ
+    static run_result call(double timeout = -1.0, bool auto_check = true) {
+        auto& s = state();
+        std::string input = s.input_buf.str();
+        s.input_buf.str("");
+        s.input_buf.clear();
+
+        if (input.empty() && s.has_last_out) {
+            input = s.last_out;
+        }
+        return call(input, timeout, auto_check);
+    }
+
+    // Chạy solution với chuỗi input chỉ định trực tiếp
+    static run_result call(const std::string& input, double timeout = -1.0, bool auto_check = true) {
+        auto& s = state();
+        std::string sol_exe = get_env_str("CP_SOL_EXE");
+        if (sol_exe.empty()) {
+            restore_stdio();
+            std::cerr << "judge error: solution executable path not specified (CP_SOL_EXE not set)\n";
+            std::exit(2);
+        }
+
+        s.last_in = input;
+        save_to_env_file("CP_JUDGE_LAST_IN", s.last_in);
+
+        double t = (timeout > 0.0) ? timeout : get_default_timeout();
+        run_result res = detail::execute_sol_process(sol_exe, input, t);
+        s.total_sol_time += res.time_taken;
+        s.last_out = res.output;
+        s.has_last_out = true;
+        save_to_env_file("CP_JUDGE_LAST_OUT", s.last_out);
+
+        s.output_stream.str(s.last_out);
+        s.output_stream.clear();
+        if (s.stdio_enabled && s.mode == mode_t::judge) {
+            std::cin.rdbuf(s.output_stream.rdbuf());
+            std::cin.clear();
+        }
+
+        if (!res.error_output.empty()) {
+            std::cerr << res.error_output << (res.error_output.back() == '\n' ? "" : "\n");
+        }
+
+        if (auto_check) {
+            if (res.is_timeout) {
+                tle();
+            }
+            if (res.exit_code != 0) {
+                rte();
+            }
+        }
+        return res;
+    }
+
+    static std::string run() {
+        return call(-1.0, true).output;
+    }
+
+    static std::string run(double timeout) {
+        return call(timeout, true).output;
+    }
+
+    static std::string run(const std::string& input, double timeout = -1.0) {
+        return call(input, timeout, true).output;
+    }
+
+    static int test_id() {
+        std::string s = get_env_str("CP_TEST_NUM");
+        if (s.empty()) return 1;
+        try {
+            return std::stoi(s);
+        } catch (...) {
+            return 1;
+        }
+    }
+
+    static double total_time() noexcept {
+        return state().total_sol_time;
+    }
+
+    static const std::string& last_input() noexcept {
+        return state().last_in;
+    }
+
+    static const std::string& last_output() noexcept {
+        return state().last_out;
+    }
+
+    // Kết thúc chấm: AC (0), WA (1), RTE (2), TLE (3)
+    [[noreturn]] static void ac(std::string_view msg = "") {
+        reset_stdio();
+        if (!msg.empty()) std::cout << msg << "\n";
+        std::exit(0);
+    }
+
+    [[noreturn]] static void wa(std::string_view msg = "") {
+        reset_stdio();
+        if (!msg.empty()) std::cout << msg << "\n";
+        std::exit(1);
+    }
+
+    [[noreturn]] static void rte(std::string_view msg = "") {
+        reset_stdio();
+        if (!msg.empty()) std::cerr << msg << "\n";
         std::exit(2);
     }
-    double t = (timeout > 0.0) ? timeout : get_default_timeout();
-    run_result res = execute_process(sol_exe, input, t);
-    total_sol_time += res.time_taken;
 
-    if (!res.error_output.empty()) {
-        std::cerr << res.error_output << (res.error_output.back() == '\n' ? "" : "\n");
+    [[noreturn]] static void tle(std::string_view msg = "") {
+        reset_stdio();
+        if (!msg.empty()) std::cerr << msg << "\n";
+        std::exit(3);
     }
 
-    if (auto_check) {
-        if (res.is_timeout) {
-            time_limit_exceeded();
+    // Giữ tương thích tên đầy đủ
+    [[noreturn]] static void accept(std::string_view msg = "") { ac(msg); }
+    [[noreturn]] static void wrong_answer(std::string_view msg = "") { wa(msg); }
+    [[noreturn]] static void runtime_error(std::string_view msg = "") { rte(msg); }
+    [[noreturn]] static void time_limit_exceeded(std::string_view msg = "") { tle(msg); }
+
+    // Kiểm tra điều kiện hợp lệ (nếu sai -> WA)
+    static void ensure(bool ok_cond, std::string_view wa_msg = "") {
+        if (!ok_cond) {
+            wa(wa_msg);
         }
-        if (res.exit_code != 0) {
-            runtime_error();
+    }
+
+    // Kiểm tra điều kiện lỗi (giữ tương thích: nếu true -> WA)
+    static void check(bool fail_cond, std::string_view wa_msg = "") {
+        if (fail_cond) {
+            wa(wa_msg);
         }
     }
-    return res;
-}
 
-// Hàm chạy nhanh: Chạy solution và nhận thẳng chuỗi output.
-// Tự động exit(3) nếu TLE, exit(2) nếu RTE.
-inline std::string run(const std::string& input, double timeout = -1.0) {
-    return call(input, timeout, true).output;
-}
-
-// Kiểm tra điều kiện, nếu true thì báo WA
-inline void check(bool condition, std::string_view wa_msg = "") {
-    if (condition) {
-        wrong_answer(wa_msg);
-    }
-}
-
-// Tách chuỗi theo khoảng trắng
-inline std::vector<std::string> tokenize(std::string_view s) {
-    std::vector<std::string> res;
-    size_t i = 0;
-    while (i < s.size()) {
-        while (i < s.size() && static_cast<unsigned char>(s[i]) <= ' ') ++i;
-        if (i >= s.size()) break;
-        size_t st = i;
-        while (i < s.size() && static_cast<unsigned char>(s[i]) > ' ') ++i;
-        res.emplace_back(s.substr(st, i - st));
-    }
-    return res;
-}
-
-// So khớp token (hỗ trợ số thực float eps)
-inline bool equal_tokens(std::string_view a, std::string_view b, long double eps = 1e-6L) {
-    if (a == b) return true;
-    try {
-        std::size_t pa = 0, pb = 0;
-        std::string sa(a), sb(b);
-        long double va = std::stold(sa, &pa);
-        long double vb = std::stold(sb, &pb);
-        if (pa == sa.length() && pb == sb.length()) {
-            return std::abs(va - vb) <= eps * std::max(1.0L, std::abs(vb));
+    static std::vector<std::string> tokenize(std::string_view s) {
+        std::vector<std::string> res;
+        std::size_t i = 0;
+        while (i < s.size()) {
+            while (i < s.size() && static_cast<unsigned char>(s[i]) <= ' ') ++i;
+            if (i >= s.size()) break;
+            std::size_t st = i;
+            while (i < s.size() && static_cast<unsigned char>(s[i]) > ' ') ++i;
+            res.emplace_back(s.substr(st, i - st));
         }
-    } catch (...) {}
-    return false;
-}
+        return res;
+    }
 
-} // namespace judge
+    static bool equal_tokens(std::string_view a, std::string_view b, long double eps = get_default_eps()) {
+        if (a == b) return true;
+        try {
+            std::size_t pa = 0, pb = 0;
+            std::string sa(a), sb(b);
+            long double va = std::stold(sa, &pa);
+            long double vb = std::stold(sb, &pb);
+            if (pa == sa.length() && pb == sb.length()) {
+                return std::abs(va - vb) <= eps * std::max(1.0L, std::abs(vb));
+            }
+        } catch (...) {}
+        return false;
+    }
+
+private:
+    enum class mode_t { none, judge, checker };
+
+    struct state_t {
+        mode_t mode = mode_t::none;
+        bool stdio_enabled = false;
+        std::streambuf* orig_cin_buf = nullptr;
+        std::streambuf* orig_cout_buf = nullptr;
+        std::ostringstream input_buf;
+        std::istringstream output_stream;
+        std::istream* active_chk_stream = &out;
+        std::string last_in;
+        std::string last_out;
+        bool has_last_out = false;
+        double total_sol_time = 0.0;
+    };
+
+    static state_t& state() {
+        static state_t s;
+        return s;
+    }
+
+    static std::string get_env_str(const char* name) {
+        const char* val = std::getenv(name);
+        return (val && val[0] != '\0') ? std::string(val) : "";
+    }
+
+    static double get_default_timeout() {
+        std::string s = get_env_str("CP_TIME_LIMIT");
+        if (!s.empty()) {
+            try {
+                return std::stod(s);
+            } catch (...) {}
+        }
+        return runner::config::time_limit;
+    }
+
+    static long double get_default_eps() {
+        std::string s = get_env_str("CP_FLOAT_EPS");
+        if (!s.empty()) {
+            try {
+                return std::stold(s);
+            } catch (...) {}
+        }
+        return runner::config::float_eps;
+    }
+
+    static void save_to_env_file(const char* env_name, const std::string& data) {
+        if (!runner::config::judge_save_last_io) return;
+        std::string path = get_env_str(env_name);
+        if (path.empty()) return;
+        std::ofstream f(path, std::ios::binary | std::ios::trunc);
+        if (f) {
+            f.write(data.data(), static_cast<std::streamsize>(data.size()));
+        }
+    }
+
+    static void save_orig_stdio() {
+        auto& s = state();
+        if (!s.orig_cin_buf) s.orig_cin_buf = std::cin.rdbuf();
+        if (!s.orig_cout_buf) s.orig_cout_buf = std::cout.rdbuf();
+    }
+
+    static void restore_stdio() {
+        reset_stdio();
+    }
+
+    static void open_stream(std::ifstream& ifs, const std::string& path) {
+        if (ifs.is_open()) ifs.close();
+        if (!path.empty()) {
+            ifs.open(path, std::ios::binary);
+            ifs.clear();
+        }
+    }
+
+    static void rewind_stream(std::ifstream& ifs) {
+        if (ifs.is_open()) {
+            ifs.clear();
+            ifs.seekg(0, std::ios::beg);
+        }
+    }
+
+    static void switch_cin(std::ifstream& ifs) {
+        auto& s = state();
+        save_orig_stdio();
+        s.active_chk_stream = &ifs;
+        if (ifs.is_open()) {
+            std::cin.rdbuf(ifs.rdbuf());
+            std::cin.clear();
+        }
+    }
+
+    static void apply_default_checker_stream() {
+        const std::string& def = runner::config::checker_default_stream;
+        if (def == "in") {
+            use_in();
+        } else if (def == "ans") {
+            use_ans();
+        } else {
+            use_out();
+        }
+    }
+
+    static std::istream& current_read_stream() {
+        auto& s = state();
+        if (s.mode == mode_t::checker && s.active_chk_stream) {
+            return *s.active_chk_stream;
+        }
+        if (s.mode == mode_t::judge) {
+            return s.output_stream;
+        }
+        return std::cin;
+    }
+
+    static void init_env() {
+        auto& s = state();
+        save_orig_stdio();
+
+        std::string chk_in = get_env_str("CP_CHK_IN");
+        std::string chk_out = get_env_str("CP_CHK_OUT");
+        std::string chk_ans = get_env_str("CP_CHK_ANS");
+
+        if (!chk_in.empty() || !chk_out.empty() || !chk_ans.empty()) {
+            s.mode = mode_t::checker;
+            s.stdio_enabled = runner::config::judge_auto_stdio;
+            open_stream(in, chk_in);
+            open_stream(out, chk_out);
+            open_stream(ans, chk_ans);
+            if (s.stdio_enabled) {
+                apply_default_checker_stream();
+            }
+            return;
+        }
+
+        std::string sol_exe = get_env_str("CP_SOL_EXE");
+        if (!sol_exe.empty()) {
+            s.mode = mode_t::judge;
+            s.stdio_enabled = runner::config::judge_auto_stdio;
+            if (s.stdio_enabled) {
+                std::cout.rdbuf(s.input_buf.rdbuf());
+            }
+        }
+    }
+
+    struct bootstrap {
+        bootstrap() { init_env(); }
+        ~bootstrap() { reset_stdio(); }
+    };
+
+    inline static bootstrap _bootstrap{};
+};
+
 } // namespace init
 } // namespace cp
 

@@ -11,7 +11,7 @@ namespace init {
 namespace runner {
 namespace config {
 
-inline double time_limit = 5.0;
+inline double time_limit = 3.0;
 inline long double float_eps = 1e-6L;
 inline std::string compiler_cmd = "g++ -std=c++23 -O2";
 inline bool enable_bundle = true;
@@ -41,6 +41,12 @@ inline std::size_t custom_debug_tokens = 0;
 // Smart mismatch diff
 inline bool show_diff = false;
 inline std::size_t diff_context_radius = 4;
+
+// Judge & Checker
+inline bool judge_auto_stdio = true;
+inline std::string checker_default_stream = "out"; // "out", "in", hoặc "ans"
+inline double judge_timeout_multiplier = 2.5;
+inline bool judge_save_last_io = true;
 
 inline std::size_t get_in_tokens() noexcept {
     return in_max_tokens > 0 ? in_max_tokens : preview_max_tokens;

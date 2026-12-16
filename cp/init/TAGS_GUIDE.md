@@ -198,7 +198,8 @@ int main() {
 ### 3. Custom Checker / So Sánh Số Thực (`[CHECKER]`)
 
 * Dùng cho bài toán **nhiều đáp án đúng** (Special Judge), bài đồ thị hoặc so sánh số thực với sai số `[EPS: ...]`.
-* Trong file checker, ta dùng namespace `cp::init::judge` (alias ngắn gọn: `namespace judge = cp::init::judge;`).
+* Không cần khai báo `argc, argv[]` — chỉ cần `using judge = cp::init::judge;` và đọc trực tiếp bằng `std::cin` (mặc định trỏ sẵn vào `out` của solution, có thể chuyển bằng `judge::use_in()`, `judge::use_out()`, `judge::use_ans()`, hoặc đọc trực tiếp qua `judge::in`, `judge::out`, `judge::ans`).
+* Cấu hình mặc định nằm trong `cp/init/runner_modules/config.hpp` (`judge_auto_stdio`, `checker_default_stream`).
 
 #### File bài làm (`sol.cpp`):
 ```cpp
@@ -222,38 +223,28 @@ int main() {
 ```
 
 #### File kiểm tra (`checker.cpp`):
-> Runner sẽ truyền cho checker:
-> * `argv[1]`: Đường dẫn file test input.
-> * `argv[2]`: Đường dẫn file output thực tế của solution.
-> * `argv[3]`: Đường dẫn file output kỳ vọng (từ tag `[OUT]`).
-
 ```cpp
 #include <iostream>
-#include <fstream>
 #include <string>
-#include "init/judge.hpp"
+#include "cp/init/judge.hpp"
 
-namespace judge = cp::init::judge;
+using judge = cp::init::judge;
 
-int main(int argc, char* argv[]) {
-    if (argc < 4) return 1;
-
-    std::ifstream f_in(argv[1]);
-    std::ifstream f_out(argv[2]);
-    std::ifstream f_ans(argv[3]);
-
-    double user_val, ans_val;
-    if (!(f_out >> user_val)) {
-        judge::wrong_answer("Khong doc duoc output cua thi sinh!"); // Báo WA (exit 1)
+int main() {
+    // Mặc định std::cin đang trỏ vào output của solution (out)
+    std::string user_tok, ans_tok;
+    if (!(std::cin >> user_tok)) {
+        judge::wa("Khong doc duoc output cua thi sinh!");
     }
-    f_ans >> ans_val;
 
-    // So sánh sai số tuyệt đối hoặc tương đối
-    if (judge::equal_tokens(std::to_string(user_val), std::to_string(ans_val), 1e-6)) {
-        judge::accept(); // Báo AC (exit 0)
-    } else {
-        judge::wrong_answer("Sai so vuot qua EPS cho phep!");
-    }
+    // Chuyển std::cin sang [OUT] / brute (hoặc đọc trực tiếp từ judge::ans)
+    judge::use_ans();
+    std::cin >> ans_tok;
+
+    // Nếu cần đọc đề bài: judge::use_in(); hoặc dùng trực tiếp judge::in >> ...
+    // So sánh sai số theo [EPS] (tự lấy từ tag [EPS] / config.hpp)
+    judge::ensure(judge::equal_tokens(user_tok, ans_tok), "Sai so vuot qua EPS cho phep!");
+    judge::ac();
 }
 ```
 
@@ -330,8 +321,9 @@ int main() {
 
 ### 5. Chế Độ Custom Judge Toàn Diện (`[JUDGE]`)
 
-* File judge tự động sinh test và gọi chương trình con solution thông qua hàm `judge::run(input)` hoặc `judge::call(input)`.
-* **Đặc tính tự động**: Nếu solution bị **TLE** hoặc **RTE**, hàm `judge::run()` sẽ **tự động exit ngay với mã lỗi tương ứng**, bạn **không cần viết code kiểm tra TLE hay RTE**.
+* File judge dùng `using judge = cp::init::judge;`, sinh test bằng **`std::cout`** (hoặc `judge::io << ...`), gọi **`judge::run()`** để chạy solution, rồi đọc output bằng **`std::cin`** (hoặc `judge::io >> ...`).
+* **Tự động nối tiếp (Auto-pipe)**: Nếu gọi `judge::run()` lần tiếp theo mà không ghi input mới vào `std::cout` / `judge::io`, `judge` sẽ tự động lấy output của lần chạy trước làm input cho lần chạy mới (hoặc dùng `judge::pipe()` để đẩy thủ công rồi ghi thêm dữ liệu).
+* **Đặc tính tự động**: Nếu solution bị **TLE** hoặc **RTE**, `judge::run()` sẽ **tự động exit ngay với mã lỗi tương ứng**, đồng thời lưu input/output gần nhất để Runner hiển thị và `[SAVE]` nếu lỗi.
 
 #### File bài làm (`sol.cpp`):
 ```cpp
@@ -354,30 +346,29 @@ int main() {
 #include <iostream>
 #include <random>
 #include <chrono>
-#include "init/judge.hpp"
+#include "cp/init/judge.hpp"
 
-namespace judge = cp::init::judge;
+using judge = cp::init::judge;
 
 int main() {
-    std::mt19937 rng(std::chrono::steady_clock::now().time_since_epoch().count());
+    std::mt19937 rng(std::chrono::steady_clock::now().time_since_epoch().count() + judge::test_id());
 
-    // 1. Tự sinh test ngẫu nhiên
+    // 1. Sinh test trực tiếp bằng std::cout
     int a = rng() % 1000;
     int b = rng() % 1000;
-    std::string input = std::to_string(a) + " " + std::to_string(b) + "\n";
+    std::cout << a << " " << b << "\n";
 
-    // 2. Chạy solution (Tự động exit(3) nếu TLE, tự động exit(2) nếu RTE)
-    std::string output = judge::run(input);
+    // 2. Chạy solution (tự động exit nếu TLE/RTE, output tự chuyển vào std::cin)
+    judge::run();
 
-    // 3. Kiểm tra đáp án
-    int expected = a + b;
-    int actual = std::stoi(output);
-
-    if (actual != expected) {
-        judge::wrong_answer(); // Báo WA (exit 1)
+    // 3. Đọc output từ std::cin (tương thích nint(), nvi() của cppx)
+    int actual;
+    if (!(std::cin >> actual)) {
+        judge::wa("Thieu output!");
     }
+    judge::ensure(actual == a + b, "Sai tong!");
 
-    judge::accept(); // Báo AC (exit 0)
+    judge::ac();
 }
 ```
 

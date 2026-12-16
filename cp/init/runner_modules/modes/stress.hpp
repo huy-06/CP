@@ -160,16 +160,7 @@ inline int run_stress(const fs::path& sol_exe,
 
             if (has_checker) {
                 // Có cả brute lẫn checker: checker kiểm tra sol và brute
-                fs::path tmp_in = temp_session::instance().temp_file("chk_in", ".in");
-                fs::path tmp_out = temp_session::instance().temp_file("chk_out", ".out");
-                fs::path tmp_ans = temp_session::instance().temp_file("chk_ans", ".ans");
-
-                { std::ofstream f(tmp_in); f << current_in; }
-                { std::ofstream f(tmp_out); f << sol_res.output; }
-                { std::ofstream f(tmp_ans); f << brute_res.output; }
-
-                std::vector<std::string> chk_args = { tmp_in.string(), tmp_out.string(), tmp_ans.string() };
-                run_result chk_res = run_with_timeout(checker_exe.string(), chk_args, "", config::time_limit);
+                run_result chk_res = run_checker(checker_exe, current_in, sol_res.output, brute_res.output);
 
                 if (chk_res.exit_code != 0 || chk_res.is_timeout) {
                     std::cout << style::color_white << "test " << style::color_blue << iter << style::color_white << ": "
@@ -246,16 +237,7 @@ inline int run_stress(const fs::path& sol_exe,
             }
         } else if (has_checker) {
             // Chỉ có checker, không có brute (bài checker tự kiểm tra sol qua input)
-            fs::path tmp_in = temp_session::instance().temp_file("chk_in", ".in");
-            fs::path tmp_out = temp_session::instance().temp_file("chk_out", ".out");
-            fs::path tmp_ans = temp_session::instance().temp_file("chk_ans", ".ans");
-
-            { std::ofstream f(tmp_in); f << current_in; }
-            { std::ofstream f(tmp_out); f << sol_res.output; }
-            { std::ofstream f(tmp_ans); f << ""; }
-
-            std::vector<std::string> chk_args = { tmp_in.string(), tmp_out.string(), tmp_ans.string() };
-            run_result chk_res = run_with_timeout(checker_exe.string(), chk_args, "", config::time_limit);
+            run_result chk_res = run_checker(checker_exe, current_in, sol_res.output, "");
 
             if (chk_res.exit_code != 0 || chk_res.is_timeout) {
                 std::cout << style::color_white << "test " << style::color_blue << iter << style::color_white << ": "

@@ -4,7 +4,9 @@
 #include <vector>
 #include <filesystem>
 #include <iomanip>
+#include <sstream>
 #include "../config.hpp"
+#include "../platform.hpp"
 #include "../style.hpp"
 #include "../process.hpp"
 #include "../diff.hpp"
@@ -51,6 +53,37 @@ inline fs::path resolve_save_dir(const fs::path& src_dir) {
 
 inline fs::path get_save_dir(const fs::path& src_dir) {
     return resolve_save_dir(src_dir);
+}
+
+inline std::string format_eps(long double eps) {
+    std::ostringstream oss;
+    oss << std::setprecision(18) << eps;
+    return oss.str();
+}
+
+inline run_result run_checker(const fs::path& checker_exe,
+                              const std::string& input,
+                              const std::string& actual,
+                              const std::string& expected) {
+    fs::path tmp_in = temp_session::instance().temp_file("chk_in", ".in");
+    fs::path tmp_out = temp_session::instance().temp_file("chk_out", ".out");
+    fs::path tmp_ans = temp_session::instance().temp_file("chk_ans", ".ans");
+
+    { std::ofstream f(tmp_in, std::ios::binary); f.write(input.data(), static_cast<std::streamsize>(input.size())); }
+    { std::ofstream f(tmp_out, std::ios::binary); f.write(actual.data(), static_cast<std::streamsize>(actual.size())); }
+    { std::ofstream f(tmp_ans, std::ios::binary); f.write(expected.data(), static_cast<std::streamsize>(expected.size())); }
+
+    platform::set_env_var("CP_CHK_IN", tmp_in.string());
+    platform::set_env_var("CP_CHK_OUT", tmp_out.string());
+    platform::set_env_var("CP_CHK_ANS", tmp_ans.string());
+    platform::set_env_var("CP_FLOAT_EPS", format_eps(config::float_eps));
+
+    std::vector<std::string> chk_args = {
+        tmp_in.string(),
+        tmp_out.string(),
+        tmp_ans.string()
+    };
+    return run_with_timeout(checker_exe.string(), chk_args, "", config::time_limit);
 }
 
 inline int run_manual(const fs::path& sol_exe) {
@@ -157,21 +190,8 @@ inline int run_batch(const fs::path& sol_exe,
             std::cout << style::color_white << test_prefix
                       << style::color_red << "rte " << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s" << style::color_white << "]" << style::reset << "\n";
         } else if (has_checker) {
-            // Chạy checker <in> <out> <ans>
-            fs::path tmp_in = temp_session::instance().temp_file("chk_in", ".in");
-            fs::path tmp_out = temp_session::instance().temp_file("chk_out", ".out");
-            fs::path tmp_ans = temp_session::instance().temp_file("chk_ans", ".ans");
-
-            { std::ofstream f(tmp_in); f << tc.input; }
-            { std::ofstream f(tmp_out); f << sol_res.output; }
-            { std::ofstream f(tmp_ans); f << tc.expected; }
-
-            std::vector<std::string> chk_args = {
-                tmp_in.string(),
-                tmp_out.string(),
-                tmp_ans.string()
-            };
-            chk_res = run_with_timeout(checker_exe.string(), chk_args, "", config::time_limit);
+            // Chạy checker (hỗ trợ cả env vars CP_CHK_* lẫn argv[1..3])
+            chk_res = run_checker(checker_exe, tc.input, sol_res.output, tc.expected);
 
             if (chk_res.exit_code == 0 && !chk_res.is_timeout) {
                 is_ac = true;

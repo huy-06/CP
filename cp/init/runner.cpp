@@ -11,6 +11,7 @@
 #include <vector>
 #include <filesystem>
 #include <thread>
+#include <future>
 #include <csignal>
 #include <cstdlib>
 
@@ -39,6 +40,18 @@ inline fs::path normalize_path(const std::string& raw_path) {
     }
     std::error_code ec;
     return fs::absolute(s, ec).lexically_normal();
+}
+
+inline std::string build_judge_include_flags(const fs::path& runner_dir) {
+    std::string flags = "-I \"" + runner_dir.string() + "\"";
+    if (runner_dir.has_parent_path()) {
+        fs::path cp_dir = runner_dir.parent_path();
+        flags += " -I \"" + cp_dir.string() + "\"";
+        if (cp_dir.has_parent_path()) {
+            flags += " -I \"" + cp_dir.parent_path().string() + "\"";
+        }
+    }
+    return flags;
 }
 
 int main(int argc, char* argv[]) {
@@ -102,33 +115,40 @@ int main(int argc, char* argv[]) {
     bool has_brute = parsed.tags.brute.found && !parsed.tags.brute.skipped;
     bool has_checker = parsed.tags.checker.found && !parsed.tags.checker.skipped;
 
-    // Biên dịch solution
+    // Biên dịch solution (và checker nếu có, có include flags cho judge.hpp)
     fs::path sol_exe = tmp.exe("sol");
     fs::path checker_exe;
     std::string checker_name;
+    std::string judge_flags = build_judge_include_flags(runner_dir);
 
-    std::vector<std::pair<fs::path, fs::path>> to_compile = {
-        {src_file, sol_exe}
-    };
+    std::future<compile_result> fut_sol = std::async(std::launch::async, [&]() {
+        return compile_target(src_file, sol_exe);
+    });
+    std::future<compile_result> fut_chk;
 
     if (has_checker) {
         fs::path checker_src = resolve_relative_path(src_dir, parsed.tags.checker.value);
         if (!fs::exists(checker_src)) {
             std::cerr << style::color_red << "error: checker file not found: " << checker_src.string() << style::reset << "\n";
+            if (fut_sol.valid()) fut_sol.wait();
             if (bundle_th.joinable()) bundle_th.join();
             return 1;
         }
         checker_exe = tmp.exe("checker");
         checker_name = checker_src.filename().string();
-        to_compile.push_back({checker_src, checker_exe});
+        fut_chk = std::async(std::launch::async, [checker_src, checker_exe, judge_flags]() {
+            return compile_target(checker_src, checker_exe, judge_flags);
+        });
     }
 
-    auto comp_results = compile_parallel(to_compile);
-    for (const auto& cr : comp_results) {
-        if (!cr.ok) {
-            if (bundle_th.joinable()) bundle_th.join();
-            return 1;
-        }
+    if (!fut_sol.get().ok) {
+        if (fut_chk.valid()) fut_chk.wait();
+        if (bundle_th.joinable()) bundle_th.join();
+        return 1;
+    }
+    if (fut_chk.valid() && !fut_chk.get().ok) {
+        if (bundle_th.joinable()) bundle_th.join();
+        return 1;
     }
 
     // Kiểm tra mode override ([MANUAL], [RUN ONLY], [EVALUATE])
@@ -213,14 +233,13 @@ int main(int argc, char* argv[]) {
         }
 
         fs::path judge_exe = tmp.exe("judge");
-        std::string judge_flags = "-I \"" + runner_dir.string() + "\"";
         compile_result cr_judge = compile_target(judge_src, judge_exe, judge_flags);
         if (!cr_judge.ok) {
             if (bundle_th.joinable()) bundle_th.join();
             return 1;
         }
 
-        int code = modes::run_judge(sol_exe, judge_exe, judge_src.filename().string(), judge_iters);
+        int code = modes::run_judge(sol_exe, judge_exe, judge_src.filename().string(), judge_iters, src_dir);
         if (bundle_th.joinable()) bundle_th.join();
         return code;
     }
