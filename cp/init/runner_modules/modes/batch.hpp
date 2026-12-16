@@ -101,22 +101,35 @@ inline int run_batch(const fs::path& sol_exe,
                      const std::vector<test_case>& tests,
                      const fs::path& checker_exe = "",
                      const std::string& checker_name = "",
-                     bool force_run_only = false) {
+                     bool force_run_only = false,
+                     const fs::path& brute_exe = "",
+                     const std::string& brute_name = "") {
     bool has_checker = !checker_exe.empty() && !force_run_only;
+    bool has_brute = !brute_exe.empty() && !force_run_only;
     bool has_any_expected = false;
     if (!force_run_only) {
-        for (const auto& tc : tests) {
-            if (!tc.skipped && tc.has_expected) {
-                has_any_expected = true;
-                break;
+        if (has_brute) {
+            has_any_expected = true;
+        } else {
+            for (const auto& tc : tests) {
+                if (!tc.skipped && tc.has_expected) {
+                    has_any_expected = true;
+                    break;
+                }
             }
         }
     }
 
     std::string mode_str = has_checker ? "checker" : (has_any_expected ? "evaluate" : "run only");
+    if (has_brute) {
+        mode_str += " [brute]";
+    }
     std::cout << style::color_white << "mode: " << style::color_green << mode_str << style::reset << "\n";
     if (has_checker) {
         std::cout << style::color_white << "checker: " << style::color_cyan << checker_name << style::reset << "\n";
+    }
+    if (has_brute) {
+        std::cout << style::color_white << "brute: " << style::color_cyan << brute_name << style::reset << "\n";
     }
 
     int passed = 0;
@@ -139,7 +152,7 @@ inline int run_batch(const fs::path& sol_exe,
 
         run_result sol_res = run_with_timeout(sol_exe.string(), tc.input, config::time_limit);
 
-        bool is_evaluate = !force_run_only && (has_checker || tc.has_expected);
+        bool is_evaluate = !force_run_only && (has_checker || tc.has_expected || has_brute);
 
         if (!is_evaluate) {
             // Chế độ run only (chạy và in output toàn bộ các test)
@@ -178,20 +191,63 @@ inline int run_batch(const fs::path& sol_exe,
             continue;
         }
 
-        // Chế độ evaluate hoặc checker
+        // Chế độ evaluate hoặc checker (ưu tiên [OUT] có sẵn; nếu thiếu [OUT] và có [BRUTE] thì chạy brute)
         bool is_ac = false;
         std::string fail_msg = "";
         run_result chk_res;
 
+        std::string expected_out = tc.expected;
+        std::string expected_file = tc.expected_file;
+        bool use_brute_for_test = !tc.has_expected && has_brute;
+        bool ran_brute = false;
+        run_result brute_res;
+
+        if (use_brute_for_test && ((!sol_res.is_timeout && sol_res.exit_code == 0) || config::save_failed)) {
+            brute_res = run_with_timeout(brute_exe.string(), tc.input, config::time_limit);
+            if (brute_res.is_timeout || brute_res.exit_code != 0) {
+                failed++;
+                std::cout << style::color_white << test_prefix
+                          << style::color_red << (brute_res.is_timeout ? "brute tle " : "brute rte ")
+                          << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << brute_res.time_taken << "s" << style::color_white << "]" << style::reset << "\n";
+                if (tc.input_file.empty()) {
+                    std::cout << style::color_black << "input:" << style::reset << "\n";
+                } else {
+                    std::cout << style::color_black << "input: " << style::color_cyan << tc.input_file << style::reset << "\n";
+                }
+                diff::print_preview(tc.input, style::color_white, config::get_in_tokens());
+                if (config::show_debug && !brute_res.error_output.empty()) {
+                    std::cout << style::color_black << "brute debug:" << style::reset << "\n";
+                    diff::print_debug(brute_res.error_output);
+                }
+                continue;
+            }
+            expected_out = brute_res.output;
+            expected_file = brute_name;
+            ran_brute = true;
+        }
+
+        auto print_time_badge = [&]() {
+            if (sol_res.is_timeout) {
+                std::cout << style::color_white << "[" << style::color_yellow << "> " << std::fixed << std::setprecision(3) << config::time_limit << "s" << style::color_white << "]" << style::reset;
+            } else if (ran_brute) {
+                std::cout << style::color_white << "[sol: " << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s"
+                          << style::color_white << ", brute: " << style::color_yellow << brute_res.time_taken << "s" << style::color_white << "]" << style::reset;
+            } else {
+                std::cout << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s" << style::color_white << "]" << style::reset;
+            }
+        };
+
         if (sol_res.is_timeout) {
-            std::cout << style::color_white << test_prefix
-                      << style::color_red << "tle " << style::color_white << "[" << style::color_yellow << "> " << std::fixed << std::setprecision(3) << config::time_limit << "s" << style::color_white << "]" << style::reset << "\n";
+            std::cout << style::color_white << test_prefix << style::color_red << "tle ";
+            print_time_badge();
+            std::cout << "\n";
         } else if (sol_res.exit_code != 0) {
-            std::cout << style::color_white << test_prefix
-                      << style::color_red << "rte " << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s" << style::color_white << "]" << style::reset << "\n";
+            std::cout << style::color_white << test_prefix << style::color_red << "rte ";
+            print_time_badge();
+            std::cout << "\n";
         } else if (has_checker) {
             // Chạy checker (hỗ trợ cả env vars CP_CHK_* lẫn argv[1..3])
-            chk_res = run_checker(checker_exe, tc.input, sol_res.output, tc.expected);
+            chk_res = run_checker(checker_exe, tc.input, sol_res.output, expected_out);
 
             if (chk_res.exit_code == 0 && !chk_res.is_timeout) {
                 is_ac = true;
@@ -200,20 +256,22 @@ inline int run_batch(const fs::path& sol_exe,
             }
         } else {
             // evaluate với token match + float epsilon
-            if (diff::check_match(sol_res.output, tc.expected)) {
+            if (diff::check_match(sol_res.output, expected_out)) {
                 is_ac = true;
             }
         }
 
         if (is_ac) {
-            std::cout << style::color_white << test_prefix
-                      << style::color_green << "ac " << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s" << style::color_white << "]" << style::reset << "\n";
+            std::cout << style::color_white << test_prefix << style::color_green << "ac ";
+            print_time_badge();
+            std::cout << "\n";
             passed++;
         } else {
             failed++;
             if (!sol_res.is_timeout && sol_res.exit_code == 0) {
-                std::cout << style::color_white << test_prefix
-                          << style::color_red << "wa " << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s" << style::color_white << "]" << style::reset << "\n";
+                std::cout << style::color_white << test_prefix << style::color_red << "wa ";
+                print_time_badge();
+                std::cout << "\n";
             }
 
             if (tc.input_file.empty()) {
@@ -224,8 +282,12 @@ inline int run_batch(const fs::path& sol_exe,
             diff::print_preview(tc.input, style::color_white, config::get_in_tokens());
 
             if (config::show_debug && !sol_res.error_output.empty()) {
-                std::cout << style::color_black << (has_checker ? "sol debug:" : "debug:") << style::reset << "\n";
+                std::cout << style::color_black << ((has_checker || ran_brute) ? "sol debug:" : "debug:") << style::reset << "\n";
                 diff::print_debug(sol_res.error_output);
+            }
+            if (ran_brute && config::show_debug && !brute_res.error_output.empty()) {
+                std::cout << style::color_black << "brute debug:" << style::reset << "\n";
+                diff::print_debug(brute_res.error_output);
             }
 
             if (has_checker) {
@@ -252,7 +314,7 @@ inline int run_batch(const fs::path& sol_exe,
                     diff::print_preview(sol_res.output, nullptr, config::get_actual_tokens());
                 }
             } else if (!has_checker) {
-                diff::print_diff(sol_res.output, tc.expected, tc.expected_file);
+                diff::print_diff(sol_res.output, expected_out, expected_file);
             } else {
                 if (!sol_res.output.empty()) {
                     std::cout << style::color_black << "actual:" << style::reset << "\n";
@@ -262,7 +324,7 @@ inline int run_batch(const fs::path& sol_exe,
 
             // Lưu test lỗi nếu cấu hình bật
             if (config::save_failed) {
-                save_failed_test(resolve_save_dir(src_dir), tc.input, sol_res.output, tc.expected, sol_res.error_output);
+                save_failed_test(resolve_save_dir(src_dir), tc.input, sol_res.output, expected_out, sol_res.error_output);
             }
         }
     }

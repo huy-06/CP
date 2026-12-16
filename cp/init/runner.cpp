@@ -115,16 +115,26 @@ int main(int argc, char* argv[]) {
     bool has_brute = parsed.tags.brute.found && !parsed.tags.brute.skipped;
     bool has_checker = parsed.tags.checker.found && !parsed.tags.checker.skipped;
 
-    // Biên dịch solution (và checker nếu có, có include flags cho judge.hpp)
+    // Kiểm tra mode override ([MANUAL], [RUN ONLY], [EVALUATE])
+    bool force_manual = (parsed.tags.mode_override == "manual");
+    bool force_run_only = (parsed.tags.mode_override == "run_only");
+    bool force_evaluate = (parsed.tags.mode_override == "evaluate");
+
+    // Biên dịch solution (và checker, brute nếu cần)
     fs::path sol_exe = tmp.exe("sol");
     fs::path checker_exe;
     std::string checker_name;
+    fs::path brute_exe;
+    std::string brute_name;
     std::string judge_flags = build_judge_include_flags(runner_dir);
+
+    bool need_brute = has_brute && !force_manual && (!parsed.tests.empty() || has_gen);
 
     std::future<compile_result> fut_sol = std::async(std::launch::async, [&]() {
         return compile_target(src_file, sol_exe);
     });
     std::future<compile_result> fut_chk;
+    std::future<compile_result> fut_brute;
 
     if (has_checker) {
         fs::path checker_src = resolve_relative_path(src_dir, parsed.tags.checker.value);
@@ -141,20 +151,37 @@ int main(int argc, char* argv[]) {
         });
     }
 
+    if (need_brute) {
+        fs::path brute_src = resolve_relative_path(src_dir, parsed.tags.brute.value);
+        if (!fs::exists(brute_src)) {
+            std::cerr << style::color_red << "error: brute file not found: " << brute_src.string() << style::reset << "\n";
+            if (fut_sol.valid()) fut_sol.wait();
+            if (fut_chk.valid()) fut_chk.wait();
+            if (bundle_th.joinable()) bundle_th.join();
+            return 1;
+        }
+        brute_exe = tmp.exe("brute");
+        brute_name = brute_src.filename().string();
+        fut_brute = std::async(std::launch::async, [brute_src, brute_exe]() {
+            return compile_target(brute_src, brute_exe);
+        });
+    }
+
     if (!fut_sol.get().ok) {
         if (fut_chk.valid()) fut_chk.wait();
+        if (fut_brute.valid()) fut_brute.wait();
         if (bundle_th.joinable()) bundle_th.join();
         return 1;
     }
     if (fut_chk.valid() && !fut_chk.get().ok) {
+        if (fut_brute.valid()) fut_brute.wait();
         if (bundle_th.joinable()) bundle_th.join();
         return 1;
     }
-
-    // Kiểm tra mode override ([MANUAL], [RUN ONLY], [EVALUATE])
-    bool force_manual = (parsed.tags.mode_override == "manual");
-    bool force_run_only = (parsed.tags.mode_override == "run_only");
-    bool force_evaluate = (parsed.tags.mode_override == "evaluate");
+    if (fut_brute.valid() && !fut_brute.get().ok) {
+        if (bundle_th.joinable()) bundle_th.join();
+        return 1;
+    }
 
     // Nếu chọn mode MANUAL: chạy tương tác trực tiếp
     if (force_manual) {
@@ -172,7 +199,7 @@ int main(int argc, char* argv[]) {
 
     // 1. Chạy các test case tĩnh [IN] / [OUT] hoặc [FILE_IN] trước nếu có
     if (!parsed.tests.empty()) {
-        int code = modes::run_batch(sol_exe, src_dir, parsed.tests, checker_exe, checker_name, force_run_only);
+        int code = modes::run_batch(sol_exe, src_dir, parsed.tests, checker_exe, checker_name, force_run_only, brute_exe, brute_name);
         if (code != 0) {
             // Test tĩnh bị lỗi -> dừng ngay để sửa
             if (bundle_th.joinable()) bundle_th.join();
@@ -258,31 +285,10 @@ int main(int argc, char* argv[]) {
         }
 
         fs::path gen_exe = tmp.exe("gen");
-        fs::path brute_exe;
-        std::string brute_name;
-
-        std::vector<std::pair<fs::path, fs::path>> stress_compile = {
-            {gen_src, gen_exe}
-        };
-
-        if (has_brute) {
-            fs::path brute_src = resolve_relative_path(src_dir, parsed.tags.brute.value);
-            if (!fs::exists(brute_src)) {
-                std::cerr << style::color_red << "error: brute file not found: " << brute_src.string() << style::reset << "\n";
-                if (bundle_th.joinable()) bundle_th.join();
-                return 1;
-            }
-            brute_exe = tmp.exe("brute");
-            brute_name = brute_src.filename().string();
-            stress_compile.push_back({brute_src, brute_exe});
-        }
-
-        auto s_results = compile_parallel(stress_compile);
-        for (const auto& cr : s_results) {
-            if (!cr.ok) {
-                if (bundle_th.joinable()) bundle_th.join();
-                return 1;
-            }
+        compile_result cr_gen = compile_target(gen_src, gen_exe);
+        if (!cr_gen.ok) {
+            if (bundle_th.joinable()) bundle_th.join();
+            return 1;
         }
 
         int code = modes::run_stress(sol_exe, gen_exe, gen_src.filename().string(), brute_exe, brute_name, checker_exe, checker_name, gen_iters, src_dir, src_file);

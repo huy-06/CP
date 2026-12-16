@@ -20,7 +20,7 @@
 | **`[MANUAL]`** | Chạy thủ công: nhập dữ liệu trực tiếp từ bàn phím | `// [MANUAL]` hoặc `// [MODE: MANUAL]` |
 | **`[RUN-ONLY]`** | Chạy qua các test `[IN]` nhưng không so sánh với `[OUT]` | `// [RUN-ONLY]` |
 | **`[EVALUATE]` / `[EVAL]`** | Chạy đánh giá thời gian / tài nguyên | `// [EVALUATE]` |
-| **`[TL: <giây>]`** | Thiết lập Time Limit (mặc định 5.0 giây) | `// [TL: 2.0]` hoặc `// [TL: 1.5]` |
+| **`[TL: <giây>]`** | Thiết lập Time Limit (mặc định 3.0 giây) | `// [TL: 2.0]` hoặc `// [TL: 1.5]` |
 | **`[EPS: <sai số>]`** | Thiết lập sai số so sánh số thực float | `// [EPS: 1e-6]` hoặc `// [EPS: 1e-9]` |
 | **`[SAVE]` / `[SAVE: <dir>]`** | Tự động lưu test bị lỗi (WA, TLE, RTE) ra thư mục | `// [SAVE]` hoặc `// [SAVE: "wa_tests"]` |
 | **`[NO-SAVE]`** | Tắt tính năng lưu test bị lỗi | `// [NO-SAVE]` |
@@ -131,9 +131,10 @@ int main() {
 
 ---
 
-### 2. Stress Test Tự Động (`[GEN]` và `[BRUTE]`)
+### 2. Stress Test & Chấm Với `[BRUTE]` (`[GEN]` và `[BRUTE]`)
 
-* Tự động sinh test ngẫu nhiên từ file `gen.cpp` và so khớp output của code hiện tại với file `brute.cpp`.
+* **`[BRUTE]` trên `[IN]` / `[TESTS_DIR]` (không cần `[GEN]`)**: Nếu test `[IN]` nào đã có sẵn `[OUT]`, Runner sẽ dùng `[OUT]` đó; còn test `[IN]` nào **chưa có `[OUT]`**, Runner sẽ tự chạy `brute.cpp` để lấy đáp án đối chiếu với solution (hỗ trợ cả `[CHECKER]`).
+* **`[GEN]` + `[BRUTE]`**: Tự động sinh test ngẫu nhiên từ file `gen.cpp` và so khớp output của code hiện tại với file `brute.cpp`.
 * Thêm số lượng test muốn chạy sau tên file: `[GEN: gen.cpp 200]`.
 
 #### File chính (`sol.cpp`):
