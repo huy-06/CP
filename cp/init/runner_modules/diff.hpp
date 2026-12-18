@@ -341,6 +341,50 @@ inline void print_preview(const std::string& text, const char* text_color = null
     }
 }
 
+inline void print_prefixed_tokens(const std::string& text,
+                                  const char* prefix_color,
+                                  std::string_view prefix,
+                                  size_t max_tokens = 0) {
+    std::vector<token_item> tokens = tokenize_with_lines(text);
+    if (tokens.empty()) {
+        std::cout << (prefix_color ? prefix_color : "") << prefix << style::reset
+                  << style::color_bright_black << "(empty)" << style::reset << "\n";
+        return;
+    }
+
+    size_t raw_limit = (max_tokens > 0) ? max_tokens : config::get_log_tokens();
+    size_t limit = std::min(tokens.size(), raw_limit);
+    bool at_line_start = true;
+
+    for (size_t i = 0; i < limit; ++i) {
+        if (at_line_start) {
+            std::cout << (prefix_color ? prefix_color : "") << prefix << style::reset;
+            at_line_start = false;
+        }
+
+        std::cout << truncate_token(tokens[i].text);
+
+        if (tokens[i].newlines_after > 0) {
+            if (i + 1 < limit) {
+                std::cout << "\n";
+                at_line_start = true;
+            }
+        } else if (i + 1 < limit) {
+            std::cout << " ";
+        }
+    }
+
+    if (tokens.size() > limit) {
+        if (!at_line_start) {
+            std::cout << " ";
+        } else {
+            std::cout << (prefix_color ? prefix_color : "") << prefix << style::reset;
+        }
+        std::cout << style::color_bright_black << "... (" << (tokens.size() - limit) << " more tokens)" << style::reset;
+    }
+    std::cout << "\n";
+}
+
 inline void print_debug(const std::string& text, size_t max_tokens = 0) {
     if (text.empty()) return;
 

@@ -23,10 +23,14 @@ inline std::size_t preview_max_tokens = 40;
 inline std::size_t preview_max_token_len = 100;
 inline std::size_t debug_max_tokens = 80;
 inline std::string submit_path = "";
+inline std::string unbundle_base_header = "cp/init/library.hpp";
+inline bool unbundle_comment_fast_io = true;
 inline std::vector<std::string> bundle_dirs = {"init", "alg", "ds", "cst", "dbg", "cppx"};
 inline std::vector<std::string> bundle_skip = {"judge.hpp"};
 inline bool show_debug = true;
 inline bool show_log = true;
+inline bool auto_disable_log_multi = true;
+inline bool show_log_explicit = false;
 inline bool remove_emojis = true;
 inline bool strict_ascii_only = false;
 
@@ -37,6 +41,7 @@ inline std::size_t in_max_tokens = 0;
 inline std::size_t out_max_tokens = 0;
 inline std::size_t actual_max_tokens = 0;
 inline std::size_t custom_debug_tokens = 0;
+inline std::size_t log_max_tokens = 0;
 
 // Smart mismatch diff
 inline bool show_diff = false;
@@ -64,6 +69,16 @@ inline std::size_t get_actual_tokens() noexcept {
 
 inline std::size_t get_debug_tokens() noexcept {
     return custom_debug_tokens > 0 ? custom_debug_tokens : debug_max_tokens;
+}
+
+inline std::size_t get_log_tokens() noexcept {
+    return log_max_tokens > 0 ? log_max_tokens : preview_max_tokens;
+}
+
+inline bool should_show_log(int iters) noexcept {
+    if (!show_log) return false;
+    if (iters > 1 && auto_disable_log_multi && !show_log_explicit) return false;
+    return true;
 }
 
 } // namespace config

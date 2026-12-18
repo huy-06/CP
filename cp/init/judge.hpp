@@ -371,6 +371,7 @@ public:
         s.last_out = res.output;
         s.has_last_out = true;
         save_to_env_file("CP_JUDGE_LAST_OUT", s.last_out);
+        append_judge_log_entry(input, res.output);
 
         s.output_stream.str(s.last_out);
         s.output_stream.clear();
@@ -554,6 +555,20 @@ private:
         std::ofstream f(path, std::ios::binary | std::ios::trunc);
         if (f) {
             f.write(data.data(), static_cast<std::streamsize>(data.size()));
+        }
+    }
+
+    static void append_judge_log_entry(const std::string& in_data, const std::string& out_data) {
+        std::string path = get_env_str("CP_JUDGE_LOG");
+        if (path.empty()) return;
+        std::ofstream f(path, std::ios::binary | std::ios::app);
+        if (!f) return;
+        f << in_data.size() << ' ' << out_data.size() << '\n';
+        if (!in_data.empty()) {
+            f.write(in_data.data(), static_cast<std::streamsize>(in_data.size()));
+        }
+        if (!out_data.empty()) {
+            f.write(out_data.data(), static_cast<std::streamsize>(out_data.size()));
         }
     }
 

@@ -23,6 +23,7 @@
 #include "runner_modules/compiler.hpp"
 #include "runner_modules/tag_parser.hpp"
 #include "runner_modules/bundler.hpp"
+#include "runner_modules/unbundler.hpp"
 #include "runner_modules/diff.hpp"
 #include "runner_modules/modes/batch.hpp"
 #include "runner_modules/modes/stress.hpp"
@@ -84,6 +85,19 @@ int main(int argc, char* argv[]) {
             std::cerr << style::color_red << "error: " << err << style::reset << "\n";
         }
         return 1;
+    }
+
+    // Xử lý chế độ unbundle ([UNBUNDLE] / [RESTORE])
+    if (parsed.tags.unbundle.found && !parsed.tags.unbundle.skipped) {
+        auto u_res = unbundler::run(src_file, runner_dir, parsed.tags.unbundle.value);
+        if (u_res.ok) {
+            std::cout << style::color_green << "unbundled: " << u_res.out_file.string()
+                      << style::color_white << " (" << u_res.restored_count << " headers)" << style::reset << "\n";
+            return 0;
+        } else {
+            std::cerr << style::color_red << "unbundle failed: " << u_res.error_msg << style::reset << "\n";
+            return 1;
+        }
     }
 
     // Xử lý chế độ chỉ bundle file (bundle-only)
@@ -219,8 +233,16 @@ int main(int argc, char* argv[]) {
         int itor_iters = 1;
         bool tag_no_log = false;
         bool tag_no_debug = false;
-        parse_tag_file_and_iters(parsed.tags.interactive.value, itor_file_str, itor_iters, &tag_no_log, &tag_no_debug);
-        if (tag_no_log) config::show_log = false;
+        bool tag_show_log = false;
+        parse_tag_file_and_iters(parsed.tags.interactive.value, itor_file_str, itor_iters, &tag_no_log, &tag_no_debug, &tag_show_log);
+        if (tag_show_log) {
+            config::show_log = true;
+            config::show_log_explicit = true;
+        }
+        if (tag_no_log) {
+            config::show_log = false;
+            config::show_log_explicit = true;
+        }
         if (tag_no_debug) config::show_debug = false;
 
         fs::path itor_src = resolve_relative_path(src_dir, itor_file_str);
@@ -248,8 +270,16 @@ int main(int argc, char* argv[]) {
         int judge_iters = 1;
         bool tag_no_log = false;
         bool tag_no_debug = false;
-        parse_tag_file_and_iters(parsed.tags.judge.value, judge_file_str, judge_iters, &tag_no_log, &tag_no_debug);
-        if (tag_no_log) config::show_log = false;
+        bool tag_show_log = false;
+        parse_tag_file_and_iters(parsed.tags.judge.value, judge_file_str, judge_iters, &tag_no_log, &tag_no_debug, &tag_show_log);
+        if (tag_show_log) {
+            config::show_log = true;
+            config::show_log_explicit = true;
+        }
+        if (tag_no_log) {
+            config::show_log = false;
+            config::show_log_explicit = true;
+        }
         if (tag_no_debug) config::show_debug = false;
 
         fs::path judge_src = resolve_relative_path(src_dir, judge_file_str);

@@ -26,8 +26,10 @@
 | **`[NO-SAVE]`** | Tắt tính năng lưu test bị lỗi | `// [NO-SAVE]` |
 | **`[BUNDLE-ONLY]`** | Chỉ gộp file `submit/submit.cpp`, không chạy test | `// [BUNDLE-ONLY]` |
 | **`[NO-BUNDLE]`** | Tắt tính năng tự động tạo bundle | `// [NO-BUNDLE]` |
+| **`[UNBUNDLE]`** / **`[UNBUNDLE: <file>]`** | Tách code đã bundle về `#include "cp/..."`, xóa std includes và tự xóa tag | `// [UNBUNDLE]` hoặc `// [UNBUNDLE: out.cpp]` |
 | **`[NO-DEBUG]`** | Không hiển thị output từ kênh `std::cerr` / `debug(...)` (hỗ trợ mọi mode) | `// [NO-DEBUG]` |
-| **`[NO-LOG]`** | Không hiển thị log chi tiết khi test | `// [NO-LOG]` |
+| **`[SHOW-LOG]`** / **`[SHOW-LOG: <n>]`** | Bật log `< judge:` / `> sol:` (cả khi chạy nhiều test), không số = in hết hoặc giới hạn `n` tokens | `// [SHOW-LOG]` hoặc `// [SHOW-LOG: 100]` |
+| **`[NO-LOG]`** | Không hiển thị log tương tác / judge chi tiết khi test | `// [NO-LOG]` |
 | **`[TOKENS: <n>]`** | Giới hạn số token tối đa khi in preview input/output/expected (mặc định 40) | `// [TOKENS: 50]` |
 | **`[TOKEN-LEN: <len>]`** | Giới hạn độ dài ký tự tối đa của 1 token (mặc định 100) | `// [TOKEN-LEN: 80]` |
 | **`[PREVIEW: <tokens> [len]]`** | Cú pháp gộp cấu hình số lượng token và độ dài token tối đa | `// [PREVIEW: 50 80]` |
@@ -394,6 +396,9 @@ int main() {
   * `// [SHOW-ACTUAL: 50]`: In tối đa 50 tokens actual.
   * `// [SHOW-DEBUG]`: In toàn bộ debug output từ `std::cerr` / `debug(...)`.
   * `// [SHOW-DEBUG: 200]`: In tối đa 200 tokens debug.
+  * `// [SHOW-LOG]`: Bật log cho chế độ `judge` / `interactive` (kể cả khi chạy nhiều test) và in toàn bộ tokens.
+  * `// [SHOW-LOG: 100]`: Bật log và giới hạn tối đa 100 tokens mỗi lượt `< judge:` / `> sol:`.
+  * *(Mặc định trong `config.hpp`: `auto_disable_log_multi = true` tự tắt log khi chạy `> 1` test nếu không gắn `[SHOW-LOG]`.)*
 
 ---
 
@@ -422,3 +427,5 @@ int main() {
    * Thêm tag `// [SAVE: "wa_tests"]`. Khi có test bị WA, file input và output sẽ được lưu ngay vào folder `wa_tests/`.
 3. **Chỉ gộp code (Bundle Only)**:
    * Khi code xong và muốn xuất file nộp lên Codeforces / VNOI: thêm tag `// [BUNDLE-ONLY]`. Runner sẽ tạo ngay file `submit/submit.cpp` đã inline đầy đủ thư viện, xóa comment thừa, xóa lời gọi `debug(...)` và thay thế emoji.
+4. **Phục hồi code đã gộp (Unbundle)**:
+   * Dán code đã nộp (hoặc code từ `submit.cpp`) vào file làm việc, thêm `// [UNBUNDLE]` rồi chạy Runner. Runner sẽ tự đối chiếu `#ifndef CP_...` để khôi phục lại bộ `#include "cp/..."` tối giản (thay `<bits/stdc++.h>` và các std header bằng `"cp/init/library.hpp"`), rồi tự xóa tag `[UNBUNDLE]` đi luôn. Muốn xuất ra file khác thì ghi `// [UNBUNDLE: restored.cpp]`.

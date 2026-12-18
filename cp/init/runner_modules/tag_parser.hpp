@@ -52,7 +52,7 @@ struct tag_result {
 struct parsed_tags {
     tag_result gen, brute, checker, interactive, judge;
     tag_result file_in, file_out;
-    tag_result manual, run_only, evaluate;
+    tag_result manual, run_only, evaluate, unbundle;
     std::string mode_override;     // "manual", "run_only", "evaluate"
     std::string mode_override_tag; // "MANUAL", "RUN ONLY", "EVALUATE"
 };
@@ -726,9 +726,31 @@ inline parse_output parse_source(const std::string& src_content, const fs::path&
                             .tag_end = close + 1,
                             .skipped = skipped
                         });
+                    } else if (norm == "SHOW-LOG" || norm == "PRINT-LOG" || norm == "LOG") {
+                        if (!skipped) {
+                            config::show_log = true;
+                            config::show_log_explicit = true;
+                            std::string val = detail::strip_outer_quotes(raw_val);
+                            if (!val.empty()) {
+                                if (detail::normalize_tag_name(val) == "ALL") {
+                                    config::log_max_tokens = std::numeric_limits<std::size_t>::max();
+                                } else {
+                                    try { config::log_max_tokens = std::stoull(val); } catch (...) {}
+                                }
+                            } else {
+                                config::log_max_tokens = std::numeric_limits<std::size_t>::max();
+                            }
+                        }
+                        events.push_back(detail::tag_event{
+                            .kind = detail::tag_kind::TAG_OTHER,
+                            .tag_start = i,
+                            .tag_end = close + 1,
+                            .skipped = skipped
+                        });
                     } else if (norm == "NO-LOG") {
                         if (!skipped) {
                             config::show_log = false;
+                            config::show_log_explicit = true;
                         }
                         events.push_back(detail::tag_event{
                             .kind = detail::tag_kind::TAG_OTHER,
@@ -773,6 +795,16 @@ inline parse_output parse_source(const std::string& src_content, const fs::path&
                         if (!skipped) {
                             config::bundle_only = true;
                         }
+                        events.push_back(detail::tag_event{
+                            .kind = detail::tag_kind::TAG_OTHER,
+                            .tag_start = i,
+                            .tag_end = close + 1,
+                            .skipped = skipped
+                        });
+                    } else if (norm == "UNBUNDLE" || norm == "RESTORE") {
+                        out.tags.unbundle.found = true;
+                        out.tags.unbundle.skipped = skipped;
+                        out.tags.unbundle.value = detail::strip_outer_quotes(raw_val);
                         events.push_back(detail::tag_event{
                             .kind = detail::tag_kind::TAG_OTHER,
                             .tag_start = i,
@@ -947,7 +979,7 @@ inline parse_output parse_source(const std::string& src_content, const fs::path&
     return out;
 }
 
-inline void parse_tag_file_and_iters(const std::string& val, std::string& file_out, int& iters_out, bool* no_log_out = nullptr, bool* no_debug_out = nullptr) {
+inline void parse_tag_file_and_iters(const std::string& val, std::string& file_out, int& iters_out, bool* no_log_out = nullptr, bool* no_debug_out = nullptr, bool* show_log_out = nullptr) {
     std::istringstream iss(val);
     std::string tok;
     iters_out = 1;
@@ -959,6 +991,8 @@ inline void parse_tag_file_and_iters(const std::string& val, std::string& file_o
         std::transform(upper_tok.begin(), upper_tok.end(), upper_tok.begin(), ::toupper);
         if (no_log_out && (upper_tok == "NO_LOG" || upper_tok == "NOLOG" || upper_tok == "NO-LOG" || upper_tok == "NO")) {
             *no_log_out = true;
+        } else if (show_log_out && (upper_tok == "SHOW_LOG" || upper_tok == "SHOWLOG" || upper_tok == "SHOW-LOG" || upper_tok == "LOG")) {
+            *show_log_out = true;
         } else if (no_debug_out && (upper_tok == "NO_DEBUG" || upper_tok == "NODEBUG" || upper_tok == "NO-DEBUG")) {
             *no_debug_out = true;
         } else {

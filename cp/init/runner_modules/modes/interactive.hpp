@@ -7,9 +7,11 @@
 #include <atomic>
 #include <mutex>
 #include <iomanip>
+#include <limits>
 #include "../config.hpp"
 #include "../style.hpp"
 #include "../process.hpp"
+#include "../diff.hpp"
 
 #ifdef _WIN32
     #define WIN32_LEAN_AND_MEAN
@@ -32,6 +34,69 @@ namespace runner {
 namespace modes {
 
 namespace fs = std::filesystem;
+
+namespace detail {
+
+class interactive_log_printer {
+public:
+    explicit interactive_log_printer(std::mutex& mtx)
+        : mtx_(mtx), max_tokens_(config::get_log_tokens()) {}
+
+    void print_line(const char* prefix_color, const char* prefix_tag, const std::string& line) {
+        if (max_tokens_ != std::numeric_limits<std::size_t>::max() && limit_announced_.load(std::memory_order_relaxed)) {
+            return;
+        }
+
+        std::lock_guard<std::mutex> lock(mtx_);
+        if (max_tokens_ == std::numeric_limits<std::size_t>::max()) {
+            std::cout << prefix_color << prefix_tag << style::reset << line << "\n";
+            return;
+        }
+        if (limit_announced_.load(std::memory_order_relaxed)) {
+            return;
+        }
+
+        std::vector<std::string> tokens = diff::tokenize(line);
+        if (tokens.empty()) {
+            if (printed_tokens_ < max_tokens_) {
+                std::cout << prefix_color << prefix_tag << style::reset << "\n";
+            }
+            return;
+        }
+
+        if (printed_tokens_ >= max_tokens_) {
+            limit_announced_.store(true, std::memory_order_relaxed);
+            std::cout << style::color_bright_black << "... (log token limit reached)" << style::reset << "\n";
+            return;
+        }
+
+        std::size_t remaining = max_tokens_ - printed_tokens_;
+        std::size_t to_print = std::min(tokens.size(), remaining);
+
+        std::cout << prefix_color << prefix_tag << style::reset;
+        for (std::size_t i = 0; i < to_print; ++i) {
+            if (i > 0) std::cout << ' ';
+            std::cout << diff::truncate_token(tokens[i]);
+        }
+        printed_tokens_ += to_print;
+
+        if (tokens.size() > to_print) {
+            limit_announced_.store(true, std::memory_order_relaxed);
+            std::cout << " " << style::color_bright_black
+                      << "... (" << (tokens.size() - to_print) << " more tokens; log limit reached)"
+                      << style::reset;
+        }
+        std::cout << "\n";
+    }
+
+private:
+    std::mutex& mtx_;
+    std::size_t max_tokens_;
+    std::size_t printed_tokens_ = 0;
+    std::atomic<bool> limit_announced_{false};
+};
+
+} // namespace detail
 
 #ifdef _WIN32
 inline int run_interactive_one(const fs::path& sol_exe,
@@ -92,6 +157,7 @@ inline int run_interactive_one(const fs::path& sol_exe,
 
     std::atomic<bool> stop_flag{false};
     std::mutex cout_mtx;
+    detail::interactive_log_printer log_printer(cout_mtx);
 
     HANDLE sol_in_w = NULL, itor_in_w = NULL;
     HANDLE sol_out_r = NULL, itor_out_r = NULL;
@@ -114,8 +180,7 @@ inline int run_interactive_one(const fs::path& sol_exe,
                 char c = buf[i];
                 if (c == '\r') continue;
                 if (c == '\n') {
-                    std::lock_guard<std::mutex> lock(cout_mtx);
-                    std::cout << prefix_color << prefix_tag << style::reset << line_acc << "\n";
+                    log_printer.print_line(prefix_color, prefix_tag, line_acc);
                     line_acc.clear();
                 } else {
                     line_acc += c;
@@ -123,8 +188,7 @@ inline int run_interactive_one(const fs::path& sol_exe,
             }
         }
         if (!line_acc.empty()) {
-            std::lock_guard<std::mutex> lock(cout_mtx);
-            std::cout << prefix_color << prefix_tag << style::reset << line_acc << "\n";
+            log_printer.print_line(prefix_color, prefix_tag, line_acc);
         }
     };
 
@@ -337,6 +401,7 @@ inline int run_interactive_one(const fs::path& sol_exe,
 
     std::atomic<bool> stop_flag{false};
     std::mutex cout_mtx;
+    detail::interactive_log_printer log_printer(cout_mtx);
     std::thread th_sol_to_itor, th_itor_to_sol, th_sol_err, th_itor_err;
     int sol_in_w = -1, itor_in_w = -1;
     int sol_out_r = -1, itor_out_r = -1;
@@ -355,8 +420,7 @@ inline int run_interactive_one(const fs::path& sol_exe,
                 char c = buf[i];
                 if (c == '\r') continue;
                 if (c == '\n') {
-                    std::lock_guard<std::mutex> lock(cout_mtx);
-                    std::cout << prefix_color << prefix_tag << style::reset << line_acc << "\n";
+                    log_printer.print_line(prefix_color, prefix_tag, line_acc);
                     line_acc.clear();
                 } else {
                     line_acc += c;
@@ -364,8 +428,7 @@ inline int run_interactive_one(const fs::path& sol_exe,
             }
         }
         if (!line_acc.empty()) {
-            std::lock_guard<std::mutex> lock(cout_mtx);
-            std::cout << prefix_color << prefix_tag << style::reset << line_acc << "\n";
+            log_printer.print_line(prefix_color, prefix_tag, line_acc);
         }
     };
 
@@ -611,10 +674,12 @@ inline int run_interactive(const fs::path& sol_exe,
     std::cout << style::color_white << "mode: " << style::color_green << "interactive" << style::reset << "\n";
     std::cout << style::color_white << "interactor: " << style::color_cyan << itor_name << style::reset << "\n";
 
+    bool effective_show_log = config::should_show_log(iters);
+
     int passed = 0;
     for (int iter = 1; iter <= iters; ++iter) {
         double elapsed = 0.0;
-        int status = run_interactive_one(sol_exe, itor_exe, config::time_limit, config::show_debug, config::show_log, elapsed);
+        int status = run_interactive_one(sol_exe, itor_exe, config::time_limit, config::show_debug, effective_show_log, elapsed);
 
         if (status == 0) {
             std::cout << style::color_white << "test " << style::color_blue << iter << style::color_white << ": "
