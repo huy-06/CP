@@ -23,25 +23,39 @@ constexpr auto abs(const Tp& x) -> decltype(x.mod(), Tp()) {
 }
 
 template <typename T1, typename T2>
-constexpr auto pow(const T1& base, const T2& exp) -> decltype(base.pow(exp), T1()) {
-    return base.pow(exp);
-}
-
-template <typename T1, typename T2>
-constexpr auto pow(T1 base, T2 exp) -> typename std::enable_if<std::is_integral<T2>::value, T1>::type {
-    T1 res = T1(1);
-    while (exp > 0) {
-        if (exp & 1) 
-            res *= base;
-        base *= base;
-        exp >>= 1;
+constexpr auto pow(T1 base, T2 exp) {
+    if constexpr (requires { base.pow(exp); }) {
+        return base.pow(exp);
+    } else if constexpr (std::is_integral_v<T2>) {
+        T1 res = T1(1);
+        while (exp > 0) {
+            if (exp & 1)
+                res *= base;
+            base *= base;
+            exp >>= 1;
+        }
+        return res;
+    } else {
+        return std::pow(base, exp);
     }
-    return res;
 }
 
-template <typename T1, typename T2>
-constexpr auto pow(const T1& base, const T2& exp) -> typename std::enable_if<std::is_floating_point<T2>::value, T1>::type {
-    return std::pow(base, exp);
+/**
+ * @brief Tính nghịch đảo nhân của một giá trị `x`.
+ *
+ * Tự động gọi `x.inv()` nếu kiểu `Tp` hỗ trợ (ví dụ `modint`), ngược lại trả về `Tp(1) / x`.
+ *
+ * @tparam Tp Kiểu giá trị đầu vào.
+ * @param x Giá trị cần lấy nghịch đảo (khác `0` / khả nghịch).
+ * @return Giá trị nghịch đảo `x^-1`.
+ */
+template <typename Tp>
+constexpr Tp inv(const Tp& x) {
+    if constexpr (requires(Tp v) { v.inv(); }) {
+        return x.inv();
+    } else {
+        return Tp(1) / x;
+    }
 }
 
 template <typename Tp>
@@ -56,12 +70,16 @@ constexpr auto sqrt(const Tp& x) -> decltype(x.eps(), Tp()) {
 
 template <typename Tp>
 constexpr auto sqrt(const Tp& x) -> decltype(x.mod(), Tp()) {
-    if (x == 0) return Tp(0);
+    if (x == 0) 
+        return Tp(0);
+
     using value_type = typename Tp::value_type;
 
     value_type p = Tp::mod();
-    if (x.pow((p - 1) / 2) != 1) return -1;
-    if (p % 4 == 3) return x.pow((p + 1) / 4);
+    if (x.pow((p - 1) / 2) != 1) 
+        return -1;
+    if (p % 4 == 3) 
+        return x.pow((p + 1) / 4);
 
     value_type s = 0;
     value_type q = p - 1;
@@ -71,7 +89,7 @@ constexpr auto sqrt(const Tp& x) -> decltype(x.mod(), Tp()) {
     }
 
     Tp z = 2;
-    while (z.pow(p - 1) / 2== 1) {
+    while (z.pow(p - 1) / 2 == 1) {
         ++z;
     }
 
@@ -145,12 +163,13 @@ constexpr auto log(const Tp& a, const Tp& b) -> decltype(b.eps(), Tp()) {
 
 template <typename T1, typename T2>
 constexpr auto log_floor(T1 a_in, T2 b_in) -> typename std::enable_if<std::is_integral<T1>::value && std::is_integral<T2>::value, int>::type {
-    using com = typename std::common_type<T1, T2>::type;
+    using com_t = typename std::common_type<T1, T2>::type;
 
-    com a = static_cast<com>(a_in);
-    com b = static_cast<com>(b_in);
+    com_t a = static_cast<com_t>(a_in);
+    com_t b = static_cast<com_t>(b_in);
     
-    if (a <= 1 || b <= 0) return 0;
+    if (a <= 1 || b <= 0) 
+        return 0;
 
     int res = 0;
     while (b >= a) {
@@ -162,22 +181,25 @@ constexpr auto log_floor(T1 a_in, T2 b_in) -> typename std::enable_if<std::is_in
 
 template <typename T1, typename T2>
 constexpr auto log_ceil(T1 a_in, T2 b_in) -> typename std::enable_if<std::is_integral<T1>::value && std::is_integral<T2>::value, int>::type {
-    using com = typename std::common_type<T1, T2>::type;
-    com a = static_cast<com>(a_in);
-    com b = static_cast<com>(b_in);
+    using com_t = typename std::common_type<T1, T2>::type;
+    com_t a = static_cast<com_t>(a_in);
+    com_t b = static_cast<com_t>(b_in);
     
-    if (a <= 1 || b <= 0) return 0;
+    if (a <= 1 || b <= 0) 
+        return 0;
 
     int res = 0;
     bool is_perfect_power = true;
     
     while (b >= a) {
-        if (b % a != 0) is_perfect_power = false;
+        if (b % a != 0) 
+            is_perfect_power = false;
         b /= a;
         res++;
     }
     
-    if (b > 1) is_perfect_power = false;
+    if (b > 1) 
+        is_perfect_power = false;
 
     return is_perfect_power ? res : res + 1;
 }

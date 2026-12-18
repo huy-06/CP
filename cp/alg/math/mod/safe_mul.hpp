@@ -21,7 +21,8 @@ constexpr Mod safe_mul(Tp1 a, Tp2 b, Mod mod) {
 #else
         uint_t res = 0;
         for (; ub > 0; ub >>= 1) {
-            if (ub & 1) res = (res >= umod - ua) ? res - (umod - ua) : res + ua;
+            if (ub & 1) 
+                res = (res >= umod - ua) ? res - (umod - ua) : res + ua;
             ua = (ua >= umod - ua) ? ua - (umod - ua) : ua + ua;
         }
         return static_cast<Mod>(res);

@@ -37,12 +37,15 @@ constexpr bool is_prime(Tp n) {
     d >>= s;
 
     auto test_miller_rabin = [&](uint_t a) constexpr -> bool {
-        if (a >= un) return true; 
+        if (a >= un) 
+            return true; 
         uint_t x = pow_mod(a, d, un);
-        if (x == 1 || x == un - 1) return true;
+        if (x == 1 || x == un - 1) 
+            return true;
         for (int r = 1; r < s; ++r) {
             x = safe_mul(x, x, un);
-            if (x == un - 1) return true;
+            if (x == un - 1) 
+                return true;
         }
         return false;
     };

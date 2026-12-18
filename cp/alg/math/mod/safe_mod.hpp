@@ -14,13 +14,15 @@ constexpr Tp2 safe_mod(Tp1 a, Tp2 mod) {
     
     uint_t umod = static_cast<uint_t>(mod);
     if constexpr (std::is_signed_v<Tp1>) {
-        if (a >= 0 && static_cast<uint_t>(a) < umod) return static_cast<Tp2>(a);
+        if (a >= 0 && static_cast<uint_t>(a) < umod) 
+            return static_cast<Tp2>(a);
         if (a < 0) {
             uint_t r = (static_cast<uint_t>(0) - static_cast<uint_t>(a)) % umod;
             return static_cast<Tp2>(r == 0 ? 0 : umod - r);
         }
     } else {
-        if (static_cast<uint_t>(a) < umod) return static_cast<Tp2>(a);
+        if (static_cast<uint_t>(a) < umod) 
+            return static_cast<Tp2>(a);
     }
     
     return static_cast<Tp2>(static_cast<uint_t>(a) % umod);

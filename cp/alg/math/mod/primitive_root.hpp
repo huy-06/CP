@@ -8,9 +8,12 @@ namespace math {
 
 template <typename Tp>
 constexpr Tp primitive_root(Tp m) {
-    if (m == 2) return 1;
-    if (m == 167772161 || m == 469762049 || m == 998244353) return 3;
-    if (m == 754974721) return 11;
+    if (m == 2) 
+        return 1;
+    if (m == 167772161 || m == 469762049 || m == 998244353) 
+        return 3;
+    if (m == 754974721) 
+        return 11;
 
     Tp divs[40]{}, x = m - 1;
     int cnt = 0;
@@ -18,10 +21,12 @@ constexpr Tp primitive_root(Tp m) {
     for (Tp i = 2; i * i <= x; ++i) {
         if (x % i == 0) {
             divs[cnt++] = i;
-            while (x % i == 0) x /= i;
+            while (x % i == 0) 
+                x /= i;
         }
     }
-    if (x > 1) divs[cnt++] = x;
+    if (x > 1) 
+        divs[cnt++] = x;
 
     for (Tp g = 2; ; ++g) {
         bool ok = true;
@@ -31,7 +36,8 @@ constexpr Tp primitive_root(Tp m) {
                 break;
             }
         }
-        if (ok) return g;
+        if (ok) 
+            return g;
     }
 }
 
