@@ -154,7 +154,8 @@ public:
      * @note Độ phức tạp: `O(1)` khấu hao.
      */
     static value_type perm(int n, int k) {
-        if (k < 0 || k > n) return value_type(0);
+        if (k < 0 || k > n) 
+            return value_type(0);
         if constexpr (has_inv) {
             return fact(n) * inv_fact(n - k);
         } else {
@@ -290,14 +291,11 @@ public:
     }
 
 private:
-    static constexpr bool has_inv = requires(Tp v) { 
-        v.inv(); 
-    };
-
     inline static int s = 0;
     inline static std::vector<value_type> facts{value_type(1)};
     inline static std::vector<value_type> inv_facts{value_type(1)};
     inline static std::vector<value_type> invs{value_type(0)};
+    static constexpr bool has_inv = requires(Tp v) { v.inv(); };
 };
 
 } // namespace ds

@@ -10,11 +10,11 @@ namespace math {
 
 template <typename Tp>
 constexpr std::vector<Tp> divisors(Tp n) {
-    if (x <= 0) {
+    if (n <= 0) {
         return {};
     }
 
-    const auto facts = factorize(x);
+    const auto facts = factorize(n);
 
     std::size_t tot = 1;
     for (const auto& [p, e] : facts) {

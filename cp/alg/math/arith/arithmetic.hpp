@@ -1,9 +1,12 @@
 #include <cmath>
 #include <concepts>
 #include <optional>
+#include <stdexcept>
 #include <type_traits>
+#include <vector>
 
 #include "../mod/sqrt_mod.hpp"
+#include "../../../traits/is_bigint.hpp"
 #include "../../../traits/is_float128.hpp"
 #include "../../../traits/is_int128.hpp"
 #include "../../../traits/is_modint.hpp"
@@ -21,6 +24,8 @@ constexpr auto abs(const Tp& x) {
         return x;
     } else if constexpr (traits::real<Tp> || traits::float128<Tp> || traits::int128<Tp>) {
         return (x < Tp(0)) ? -x : x;
+    } else if constexpr (traits::bigint<Tp>) {
+        return (x.sign() < 0) ? -x : x;
     } else if constexpr (std::is_arithmetic_v<Tp>) {
         return std::abs(x);
     } else {
@@ -68,8 +73,10 @@ constexpr auto sqrt(const Tp& x) {
         return Tp(std::sqrt(x.val()));
     } else if constexpr (traits::float128<Tp>) {
         using raw_t = std::decay_t<decltype(x.val())>;
-        if (x.val() < 0.0) return Tp(-1.0);
-        if (x.val() == 0.0) return Tp(0.0);
+        if (x.val() < 0.0) 
+            return Tp(-1.0);
+        if (x.val() == 0.0) 
+            return Tp(0.0);
 
         raw_t val = x.val();
         raw_t guess = static_cast<double>(val) > 0 ? __builtin_sqrt(static_cast<double>(val)) : 1.0;
@@ -77,6 +84,48 @@ constexpr auto sqrt(const Tp& x) {
             guess = 0.5 * (guess + val / guess);
         }
         return Tp(guess);
+    } else if constexpr (traits::bigint<Tp>) {
+        if (x.is_zero()) 
+            return Tp(0);
+        if (x.sign() < 0) 
+            throw std::runtime_error("Square root of negative number");
+
+        const auto& d = x.val();
+        int n = static_cast<int>(d.size());
+        if (n == 1) {
+            return Tp(static_cast<long long>(std::sqrt(static_cast<double>(d[0]))));
+        }
+
+        int k = n / 2;
+        std::vector<int> g;
+        if (n % 2 == 1) {
+            long long top = static_cast<long long>(std::sqrt(static_cast<double>(d.back()))) + 1;
+            if (top >= Tp::base) {
+                g.assign(k + 2, 0);
+                g.back() = 1;
+            } else {
+                g.assign(k + 1, 0);
+                g.back() = static_cast<int>(top);
+            }
+        } else {
+            double top_val = (static_cast<double>(d.back()) + 1.0) * Tp::base;
+            long long top = static_cast<long long>(std::sqrt(top_val)) + 1;
+            if (top >= Tp::base) {
+                g.assign(k + 1, 0);
+                g.back() = 1;
+            } else {
+                g.assign(k, 0);
+                g.back() = static_cast<int>(top);
+            }
+        }
+
+        Tp cur = Tp::raw(1, std::move(g));
+        Tp nxt = (cur + x / cur) / 2;
+        while (nxt < cur) {
+            cur = std::move(nxt);
+            nxt = (cur + x / cur) / 2;
+        }
+        return cur;
     } else if constexpr (std::is_arithmetic_v<Tp>) {
         return std::sqrt(x);
     } else {
@@ -241,14 +290,14 @@ constexpr auto atan(const Tp& x) {
     }
 }
 
-template <typename T1, typename T2>
-constexpr auto atan2(const T1& y, const T2& x) {
-    if constexpr (traits::real<T1> && traits::real<T2>) {
-        return T1(std::atan2(y.val(), x.val()));
-    } else if constexpr (std::is_arithmetic_v<T1> && std::is_arithmetic_v<T2>) {
+template <typename Tp>
+constexpr auto atan2(const Tp& y, const Tp& x) {
+    if constexpr (traits::real<Tp>) {
+        return Tp(std::atan2(y.val(), x.val()));
+    } else if constexpr (std::is_arithmetic_v<Tp>) {
         return std::atan2(y, x);
     } else {
-        static_assert(!sizeof(T1), "alg::math::atan2: unsupported types");
+        static_assert(!sizeof(Tp), "alg::math::atan2: unsupported types");
     }
 }
 
@@ -258,7 +307,8 @@ constexpr auto floor(const Tp& x) {
         return Tp(std::floor(x.val()));
     } else if constexpr (traits::float128<Tp>) {
         long long int_part = static_cast<long long>(x.val());
-        if (x.val() < int_part) return Tp(int_part - 1);
+        if (x.val() < int_part) 
+            return Tp(int_part - 1);
         return Tp(int_part);
     } else if constexpr (std::is_arithmetic_v<Tp>) {
         return std::floor(x);
@@ -273,7 +323,8 @@ constexpr auto ceil(const Tp& x) {
         return Tp(std::ceil(x.val()));
     } else if constexpr (traits::float128<Tp>) {
         long long int_part = static_cast<long long>(x.val());
-        if (x.val() > int_part) return Tp(int_part + 1);
+        if (x.val() > int_part) 
+            return Tp(int_part + 1);
         return Tp(int_part);
     } else if constexpr (std::is_arithmetic_v<Tp>) {
         return std::ceil(x);
