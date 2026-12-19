@@ -9,7 +9,7 @@
 #include "../mod/mod_inverse.hpp"
 #include "../mod/primitive_root.hpp"
 #include "../mod/safe_mod.hpp"
-#include "../../../ds/math/mod/is_modint.hpp"
+#include "../../../traits/is_modint.hpp"
 #include "../../../ds/math/mod/montgomery_modint.hpp"
 #include "../../../ds/math/mod/static_modint.hpp"
 
@@ -94,11 +94,11 @@ namespace math {
 /**
  * @brief Biến đổi Number Theoretic Transform thuận (NTT) tại chỗ.
  *
- * @tparam mint Kiểu modulo thỏa mãn `ds::modint<mint>` và `MOD - 1` chia hết cho `a.size()`.
+ * @tparam mint Kiểu modulo thỏa mãn `traits::modint<mint>` và `MOD - 1` chia hết cho `a.size()`.
  * @param a Mảng hệ số có kích thước là lũy thừa của `2`.
  * @note Độ phức tạp: `O(N log N)`.
  */
-template <ds::modint mint>
+template <traits::modint mint>
 constexpr void ntt(std::vector<mint>& a) {
     int n = static_cast<int>(a.size());
     if (n <= 1) {
@@ -163,11 +163,11 @@ constexpr void ntt(std::vector<mint>& a) {
 /**
  * @brief Biến đổi Number Theoretic Transform nghịch đảo (INTT) tại chỗ (đã chia cho `N`).
  *
- * @tparam mint Kiểu modulo thỏa mãn `ds::modint<mint>` và `MOD - 1` chia hết cho `a.size()`.
+ * @tparam mint Kiểu modulo thỏa mãn `traits::modint<mint>` và `MOD - 1` chia hết cho `a.size()`.
  * @param a Mảng giá trị trong miền NTT có kích thước là lũy thừa của `2`.
  * @note Độ phức tạp: `O(N log N)`.
  */
-template <ds::modint mint>
+template <traits::modint mint>
 constexpr void intt(std::vector<mint>& a) {
     int n = static_cast<int>(a.size());
     if (n <= 1) {
@@ -235,20 +235,20 @@ constexpr void intt(std::vector<mint>& a) {
 }
 
 /**
- * @brief Nhân chập (Convolution) cho hai dãy hệ số kiểu `ds::modint`.
+ * @brief Nhân chập (Convolution) cho hai dãy hệ số kiểu `traits::modint`.
  *
  * Tự động chọn thuật toán tối ưu:
  * - Nhân trực tiếp `O(NM)` khi `min(N, M) <= 60`.
  * - NTT trực tiếp (hoặc block-NTT nếu kích thước vượt lũy thừa 2 lớn nhất chia hết `MOD - 1`) khi `MOD` thân thiện NTT.
  * - CRT 3-modulo (`998244353`, `754974721`, `469762049`) khi `MOD` là modulo bất kỳ (ví dụ `10^9 + 7`).
  *
- * @tparam mint Kiểu modulo (`ds::modint<mint>`).
+ * @tparam mint Kiểu modulo (`traits::modint<mint>`).
  * @param a Dãy hệ số thứ nhất.
  * @param b Dãy hệ số thứ hai.
  * @return Dãy kết quả kích thước `a.size() + b.size() - 1` (hoặc rỗng nếu một trong hai dãy rỗng).
  * @note Độ phức tạp: `O((N + M) log(N + M))`.
  */
-template <ds::modint mint>
+template <traits::modint mint>
 constexpr std::vector<mint> convolution(const std::vector<mint>& a, const std::vector<mint>& b) {
     int n = static_cast<int>(a.size());
     int m = static_cast<int>(b.size());
@@ -416,7 +416,7 @@ constexpr std::vector<Tp> convolution(const std::vector<Tp>& a, const std::vecto
  * @note Độ phức tạp: `O((N + M) log(N + M))` cho kiểu số nguyên.
  */
 template <typename Tp>
-    requires (!ds::modint<Tp>)
+    requires (!traits::modint<Tp>)
 constexpr std::vector<Tp> convolution(const std::vector<Tp>& a, const std::vector<Tp>& b) {
     if constexpr (std::integral<Tp>) {
         int n = static_cast<int>(a.size());

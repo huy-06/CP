@@ -8,7 +8,7 @@ namespace math {
 
 template <typename Tp1, typename Tp2, typename Mod>
 constexpr Mod safe_mul(Tp1 a, Tp2 b, Mod mod) {
-    using uint_t = ds::make_unsigned_t<Mod>;
+    using uint_t = traits::make_unsigned_t<Mod>;
     uint_t ua = safe_mod(a, mod);
     uint_t ub = safe_mod(b, mod);
     uint_t umod = static_cast<uint_t>(mod);

@@ -1,7 +1,7 @@
 #include <iostream>
 #include <tuple>
 #include <cassert>
-#include "is_modint.hpp"
+#include "../../../traits/is_modint.hpp"
 #include "../../../alg/math/mod/pow_mod.hpp"
 #include "../../../alg/math/mod/mod_inverse.hpp"
 
@@ -140,9 +140,14 @@ private:
     static inline value_type modular;
 };
 
-template <typename Tp, int Id>
-inline constexpr bool is_modint_v<dynamic_modint<Tp, Id>> = true;
-
 } // namespace ds
+
+namespace traits {
+
+template <typename Tp, int Id>
+inline constexpr bool is_modint_v<ds::dynamic_modint<Tp, Id>> = true;
+
+} // namespace traits
+
 } // namespace cp
 #endif

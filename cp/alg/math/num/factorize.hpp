@@ -12,7 +12,7 @@ namespace internal {
 
 template <typename Tp>
 constexpr Tp prho_f(Tp x, Tp c, Tp n) {
-    using uint_t = ds::make_unsigned_t<Tp>;
+    using uint_t = traits::make_unsigned_t<Tp>;
     uint_t un = static_cast<uint_t>(n);
     uint_t ux = static_cast<uint_t>(x);
     uint_t uc = static_cast<uint_t>(c);

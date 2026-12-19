@@ -1,5 +1,5 @@
 // #include "../../../init/optimize.hpp"
-#include "../../../ds/ext/make_unsigned.hpp"
+#include "../../../traits/make_unsigned.hpp"
 
 #ifndef CP_ALG_MATH_MOD_SAFE_MOD
 #define CP_ALG_MATH_MOD_SAFE_MOD
@@ -10,7 +10,7 @@ namespace math {
 template <typename Tp1, typename Tp2>
 constexpr Tp2 safe_mod(Tp1 a, Tp2 mod) {
     using max_t = std::conditional_t<(sizeof(Tp1) > sizeof(Tp2)), Tp1, Tp2>; 
-    using uint_t = std::conditional_t<sizeof(max_t) <= 4, unsigned int, ds::make_unsigned_t<max_t>>;
+    using uint_t = std::conditional_t<sizeof(max_t) <= 4, unsigned int, traits::make_unsigned_t<max_t>>;
     
     uint_t umod = static_cast<uint_t>(mod);
     if constexpr (std::is_signed_v<Tp1>) {

@@ -1,5 +1,6 @@
 #include <string>
 #include <iostream>
+#include "../../../traits/is_int128.hpp"
 
 #ifndef CP_DS_MATH_TYPE_INT128
 #define CP_DS_MATH_TYPE_INT128
@@ -212,10 +213,6 @@ public:
         return lhs.value >= rhs.value;
     }
 
-    friend constexpr base128 abs(const base128& num) {
-        return num.value < 0 ? -num : num;
-    }
-
     friend std::ostream& operator<<(std::ostream& os, const base128& num) {
         if (num.value == 0) return os << "0";
         unsigned __int128 un = num.value < 0 ? -static_cast<unsigned __int128>(num.value) : static_cast<unsigned __int128>(num.value);
@@ -260,6 +257,16 @@ using int128 = internal::base128<__int128>;
 using uint128 = internal::base128<unsigned __int128>;
 
 } // namespace ds
+
+namespace traits {
+
+template <>
+inline constexpr bool is_int128_v<ds::int128> = true;
+
+template <>
+inline constexpr bool is_uint128_v<ds::uint128> = true;
+
+} // namespace traits
 
 } // namespace cp
 #endif

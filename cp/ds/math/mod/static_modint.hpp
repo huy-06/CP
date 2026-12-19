@@ -1,8 +1,7 @@
 #include <cassert>
 #include <iostream>
 #include <tuple>
-#include "is_modint.hpp"
-#include "../../../init/constexpr.hpp"
+#include "../../../traits/is_modint.hpp"
 #include "../../../alg/math/mod/mod_inverse.hpp"
 #include "../../../alg/math/num/is_prime.hpp"
 
@@ -53,59 +52,59 @@ public:
         return static_modint(value ? mod() - value : 0);
     }
 
-    cp_constexpr static_modint& operator+=(const static_modint& rhs) noexcept {
+    constexpr static_modint& operator+=(const static_modint& rhs) noexcept {
         value += rhs.val();
         if (value >= mod()) value -= mod();
         return *this;
     }
     
-    cp_constexpr static_modint& operator-=(const static_modint& rhs) noexcept {
+    constexpr static_modint& operator-=(const static_modint& rhs) noexcept {
         value = value >= rhs.val() ? value - rhs.val() : value + mod() - rhs.val();
         return *this;
     }
     
-    cp_constexpr static_modint& operator*=(const static_modint& rhs) noexcept {
+    constexpr static_modint& operator*=(const static_modint& rhs) noexcept {
         value = alg::math::safe_mul(value, rhs.val(), mod());
         return *this;
     }
     
-    cp_constexpr static_modint& operator/=(const static_modint& rhs) noexcept {
+    constexpr static_modint& operator/=(const static_modint& rhs) noexcept {
         return *this *= rhs.inv();
     }
 
-    cp_constexpr static_modint& operator++() noexcept {
+    constexpr static_modint& operator++() noexcept {
         return *this += 1;
     }
 
-    cp_constexpr static_modint& operator--() noexcept {
+    constexpr static_modint& operator--() noexcept {
         return *this -= 1;
     }
 
-    cp_constexpr static_modint operator++(int) noexcept {
+    constexpr static_modint operator++(int) noexcept {
         static_modint res = *this;
         ++*this;
         return res;
     }
 
-    cp_constexpr static_modint operator--(int) noexcept {
+    constexpr static_modint operator--(int) noexcept {
         static_modint res = *this;
         --*this;
         return res;
     }
 
-    friend cp_constexpr static_modint operator+(static_modint lhs, const static_modint& rhs) noexcept {
+    friend constexpr static_modint operator+(static_modint lhs, const static_modint& rhs) noexcept {
         return lhs += rhs;
     }
 
-    friend cp_constexpr static_modint operator-(static_modint lhs, const static_modint& rhs) noexcept {
+    friend constexpr static_modint operator-(static_modint lhs, const static_modint& rhs) noexcept {
         return lhs -= rhs;
     }
 
-    friend cp_constexpr static_modint operator*(static_modint lhs, const static_modint& rhs) noexcept {
+    friend constexpr static_modint operator*(static_modint lhs, const static_modint& rhs) noexcept {
         return lhs *= rhs;
     }
 
-    friend cp_constexpr static_modint operator/(static_modint lhs, const static_modint& rhs) noexcept {
+    friend constexpr static_modint operator/(static_modint lhs, const static_modint& rhs) noexcept {
         return lhs /= rhs;
     }
 
@@ -150,9 +149,14 @@ private:
 using mint998244353  = ds::static_modint<998244353>;
 using mint1000000007 = ds::static_modint<1000000007>;
 
-template <unsigned long long MOD>
-inline constexpr bool is_modint_v<static_modint<MOD>> = true;
-
 } // namespace ds
+
+namespace traits {
+
+template <unsigned long long MOD>
+inline constexpr bool is_modint_v<ds::static_modint<MOD>> = true;
+
+} // namespace traits
+
 } // namespace cp
 #endif

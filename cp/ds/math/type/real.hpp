@@ -1,6 +1,7 @@
+#include <cmath>
 #include <iostream>
 #include <iomanip>
-#include "../../../alg/math/arith/arithmetic.hpp"
+#include "../../../traits/is_real.hpp"
 
 #ifndef CP_DS_MATH_TYPE_REAL
 #define CP_DS_MATH_TYPE_REAL
@@ -63,11 +64,29 @@ public:
 
     template <typename Tp>
     constexpr auto pow(const Tp& exp) const noexcept -> typename std::enable_if<std::is_arithmetic<Tp>::value, real>::type {
-        return real(alg::math::pow(value, exp));
+        if constexpr (std::is_integral_v<Tp>) {
+            value_type res = 1;
+            value_type base = value;
+            Tp e = exp;
+            if constexpr (std::is_signed_v<Tp>) {
+                if (e < 0) {
+                    base = static_cast<value_type>(1) / base;
+                    e = -e;
+                }
+            }
+            while (e > 0) {
+                if (e & 1) res *= base;
+                base *= base;
+                e >>= 1;
+            }
+            return real(res);
+        } else {
+            return real(std::pow(value, exp));
+        }
     }
 
     constexpr real pow(const real& exp) const noexcept {
-        return real(alg::math::pow(value, exp.value));
+        return real(std::pow(value, exp.value));
     }
 
     constexpr real operator+() const noexcept { 
@@ -177,5 +196,17 @@ private:
 };
 
 } // namespace ds
+
+namespace traits {
+
+#if __cplusplus >= 202002L
+template <auto EPS>
+#else
+template <long double EPS>
+#endif
+inline constexpr bool is_real_v<ds::real<EPS>> = true;
+
+} // namespace traits
+
 } // namespace cp
 #endif

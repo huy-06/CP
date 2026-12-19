@@ -6,7 +6,6 @@
 
 #include "../arith/arithmetic.hpp"
 #include "../../../ds/math/linalg/matrix.hpp"
-#include "../../../ds/math/mod/is_modint.hpp"
 
 #ifndef CP_ALG_MATH_LINALG_GAUSS
 #define CP_ALG_MATH_LINALG_GAUSS
@@ -17,11 +16,9 @@ namespace internal {
 
 template <typename Tp>
 constexpr bool gauss_needs_pivoting() noexcept {
-    if constexpr (ds::modint<Tp>) {
+    if constexpr (traits::modint<Tp>) {
         return false;
-    } else if constexpr (std::is_floating_point_v<Tp>) {
-        return true;
-    } else if constexpr (requires { Tp::eps(); }) {
+    } else if constexpr (std::is_floating_point_v<Tp> || traits::real<Tp>) {
         return true;
     } else {
         return false;
@@ -57,7 +54,7 @@ namespace math {
 /**
  * @brief Tính định thức (Determinant) của ma trận vuông `A` bằng phép khử Gauss.
  *
- * @tparam Tp Kiểu phần tử của ma trận (hỗ trợ cả `ds::modint` và kiểu số thực `double`/`real`).
+ * @tparam Tp Kiểu phần tử của ma trận (hỗ trợ cả `traits::modint` và kiểu số thực `double`/`real`).
  * @param mat Ma trận vuông kích thước `n x n`.
  * @return Giá trị `det(A)` (trả về `1` nếu ma trận `0 x 0`).
  * @note Độ phức tạp: `O(n^3)`.

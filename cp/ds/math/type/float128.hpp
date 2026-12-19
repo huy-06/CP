@@ -1,6 +1,7 @@
 #include <string>
 #include <iostream>
 #include "../../../alg/math/arith/float128_io.hpp"
+#include "../../../traits/is_float128.hpp"
 
 #ifndef CP_DS_MATH_TYPE_FLOAT128
 #define CP_DS_MATH_TYPE_FLOAT128
@@ -209,39 +210,18 @@ public:
     }
 
 
-    friend constexpr float128 abs(const float128& num) {
-        return num.value < 0 ? -num : num;
-    }
-
-    friend constexpr float128 floor(const float128& num) {
-        long long int_part = (long long)num.value;
-        if (num.value < int_part) return float128(int_part - 1);
-        return float128(int_part);
-    }
-    
-    friend constexpr float128 ceil(const float128& num) {
-        long long int_part = (long long)num.value;
-        if (num.value > int_part) return float128(int_part + 1);
-        return float128(int_part);
-    }
-
-    friend constexpr float128 sqrt(const float128& num) {
-        if (num.value < 0.0) return float128(-1.0);
-        if (num.value == 0.0) return float128(0.0);
-        
-        __float128 x = num.value;
-        __float128 guess = (double)num.value > 0 ? __builtin_sqrt((double)num.value) : 1.0;
-        
-        for (int i = 0; i < 10; ++i) {
-            guess = 0.5 * (guess + x / guess);
-        }
-        return float128(guess);
-    }
-
 private:
     __float128 value;    
 };
 
 } // namespace ds
+
+namespace traits {
+
+template <>
+inline constexpr bool is_float128_v<ds::float128> = true;
+
+} // namespace traits
+
 } // namespace cp
 #endif

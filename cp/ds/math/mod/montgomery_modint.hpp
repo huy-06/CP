@@ -1,6 +1,6 @@
 #include <cassert>
 #include <iostream>
-#include "is_modint.hpp"
+#include "../../../traits/is_modint.hpp"
 #include "../../../alg/math/mod/safe_mod.hpp"
 
 #ifndef CP_DS_MATH_MOD_MONTGOMERY_MODINT
@@ -210,10 +210,15 @@ using mont998244353 = montgomery_modint<998244353>;
 using mont1000000007 = montgomery_modint<1000000007>;
 using mont2_61_1 = montgomery_modint<(1ULL << 61) - 1>;
 
-template <unsigned long long MOD>
-inline constexpr bool is_modint_v<montgomery_modint<MOD>> = true;
-
 } // namespace ds
+
+namespace traits {
+
+template <unsigned long long MOD>
+inline constexpr bool is_modint_v<ds::montgomery_modint<MOD>> = true;
+
+} // namespace traits
+
 } // namespace cp
 
 namespace std {

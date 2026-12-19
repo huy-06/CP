@@ -1,4 +1,3 @@
-#include "../../../init/constexpr.hpp"
 #include <functional>
 #include <vector>
 #include "factorize.hpp"
@@ -10,27 +9,36 @@ namespace alg {
 namespace math {
 
 template <typename Tp>
-cp_constexpr std::vector<Tp> divisors(Tp n) {
-    auto factors = factorize(n);
-    std::vector<Tp> divisors;
-    
-    std::function<void(int, Tp)> dfs = [&](int idx, Tp val) -> void {
-        if (idx == factors.size()) {
-            divisors.push_back(val);
-            return;
-        }
-        Tp p = factors[idx].first;
-        Tp p_pow = 1;
-        for (int i = 0; i <= factors[idx].second; ++i) {
-            dfs(idx + 1, val * p_pow);
-            if (i < factors[idx].second) 
-                p_pow *= p;
-        }
-    };
+constexpr std::vector<Tp> divisors(Tp n) {
+    if (x <= 0) {
+        return {};
+    }
 
-    dfs(0, 1);
-    sort(divisors.begin(), divisors.end());
-    return divisors;
+    const auto facts = factorize(x);
+
+    std::size_t tot = 1;
+    for (const auto& [p, e] : facts) {
+        tot *= e + 1;
+    }
+
+    std::vector<Tp> divs;
+    divs.reserve(tot);
+    divs.push_back(1);
+
+    for (const auto& [p, e] : facts) {
+        const std::size_t siz = divs.size();
+
+        Tp t = 1;
+        for (int i = 0; i < e; ++i) {
+            t *= p;
+            for (std::size_t j = 0; j < siz; ++j) {
+                divs.push_back(divs[j] * t);
+            }
+        }
+    }
+    std::sort(divs.begin(), divs.end());
+
+    return divs;
 }
 
 } // namespace math
