@@ -1,5 +1,6 @@
 #include <vector>
 #include <cassert>
+#include "../../../traits/algebra.hpp"
 
 #ifndef CP_DS_QUERY_SEGMENT_TREE
 #define CP_DS_QUERY_SEGMENT_TREE
@@ -7,47 +8,45 @@ namespace cp {
 namespace ds {
 
 /**
- * @brief Cấu trúc dữ liệu Segment Tree.
- * 
- * @tparam Tp Kiểu dữ liệu của các phần tử trong Segment Tree.
- * @tparam op Con trỏ hàm định nghĩa phép toán kết hợp 2 phần tử (ví dụ: cộng, max, min).
- *            Hàm này phải thỏa mãn tính kết hợp: op(a, op(b, c)) == op(op(a, b), c).
- * @tparam e Con trỏ hàm trả về phần tử đơn vị (Identity element) của phép toán `op`.
- *           Phần tử e phải thỏa mãn: op(a, e()) == op(e(), a) == a với mọi a.
- * 
- * @par Ví dụ sử dụng (Tính tổng - Range Sum Query):
+ * @brief Cấu trúc dữ liệu Segment Tree (hỗ trợ cả Monoid struct lẫn truyền hàm rời).
+ *
+ * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `Info`.
+ * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — chấp nhận cả `(Info, Info)`,
+ *               `(const Info&, const Info&)` hoặc lambda không capture (C++20).
+ * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ *
+ * @par Cách 1: Dùng preset Monoid (nhanh, gọn)
  * @code
- * // 1. Định nghĩa kiểu dữ liệu (Tp)
- * using Tp = long long;
- * 
- * // 2. Định nghĩa hàm kết hợp (op)
- * Tp op(Tp a, Tp b) { return a + b; }
- * 
- * // 3. Định nghĩa hàm trả về phần tử đơn vị (e)
- * Tp e() { return 0; } // Phần tử đơn vị của phép cộng là 0
- * 
- * // 4. Khởi tạo cây
- * cp::ds::segment_tree<Tp, op, e> seg(10); // Cây có 10 phần tử
+ * cp::ds::segment_tree<cp::ds::monoid::add<long long>> seg_sum(n);
+ * cp::ds::segment_tree<cp::ds::monoid::max<long long>> seg_max(n);
+ * @endcode
+ *
+ * @par Cách 2: Tự định nghĩa `Info`, `op`, `e` (dùng `const Info&` để tránh copy)
+ * @code
+ * struct Info { long long sum; };
+ * Info op(const Info& a, const Info& b) { return {a.sum + b.sum}; }
+ * Info e() { return {0}; }
+ * cp::ds::segment_tree<Info, op, e> seg(n);
  * @endcode
  */
 template <
-    class Tp, 
-    Tp (*fop)(Tp, Tp),
-    Tp (*fe)()
+    class Spec,
+    auto fop = nullptr,
+    auto fe = nullptr
 >
 class segment_tree {
 public:
-    using value_type = Tp;
+    using monoid_type = cp::traits::resolve_monoid_t<Spec, fop, fe>;
+    using value_type = typename monoid_type::value_type;
 
-    static constexpr value_type op(value_type a, value_type b) {
-        return fop(a, b);
+    static constexpr value_type op(const value_type& a, const value_type& b) {
+        return monoid_type::op(a, b);
     }
 
     static constexpr value_type e() {
-        return fe();
+        return monoid_type::e();
     }
 
-    
     /// @brief Khởi tạo cây rỗng
     segment_tree() : n(0), size(0) {}
 
@@ -63,8 +62,11 @@ public:
 
     /// @brief Cấp phát lại cây với n phần tử, giá trị mặc định là val
     void init(int n, const value_type& val = e()) {
-        std::vector<value_type> data(n, val);
-        init(data);
+        this->n = n;
+        for (size = 1; size < this->n; size <<= 1);
+        tree.assign(2 * size, e());
+        for (int i = 0; i < this->n; ++i) tree[size + i] = val;
+        for (int i = size - 1; i > 0; --i) pull(i);
     }
 
     /// @brief Xây dựng lại cây từ một mảng có sẵn

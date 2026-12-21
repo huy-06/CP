@@ -1,5 +1,6 @@
 #include <vector>
 #include <cassert>
+#include "../../../traits/algebra.hpp"
 
 #ifndef CP_DS_QUERY_LAZY_SEGMENT_TREE
 #define CP_DS_QUERY_LAZY_SEGMENT_TREE
@@ -7,99 +8,76 @@ namespace cp {
 namespace ds {
 
 /**
- * @brief Cấu trúc dữ liệu Lazy Segment Tree (Cây phân đoạn lười).
- * 
+ * @brief Cấu trúc dữ liệu Lazy Segment Tree (hỗ trợ cả Lazy Monoid struct lẫn truyền hàm rời).
+ *
  * Cho phép cập nhật đoạn (Range Apply) và truy vấn đoạn (Range Query) với độ phức tạp O(log N).
- * 
- * @tparam Tp Kiểu dữ liệu của nút trên cây (Node / Info).
- * @tparam op Hàm gộp 2 nút con: `Tp op(Tp a, Tp b)` (phải có tính kết hợp).
- * @tparam e Hàm trả về phần tử đơn vị của op: `op(x, e()) == op(e(), x) == x`.
- * @tparam Tg Kiểu dữ liệu của thẻ lười (Lazy Tag).
- * @tparam mapping Hàm áp tag f lên nút x: `Tp mapping(Tg f, Tp x)`.
- * @tparam composition Hàm gộp tag mới f vào tag cũ g: `Tg composition(Tg f, Tg g)`.
- * @tparam id Hàm trả về tag rỗng (Identity tag): `mapping(id(), x) == x`.
- * 
- * @note **Lưu ý thứ tự gộp tag:** `composition(f, g)` tương đương toán học với f(g(x)), 
- *       trong đó `f` là tag mới đến sau, `g` là tag cũ đã tồn tại trước đó.
- * 
- * ### Ví dụ mẫu: Cộng đoạn - Truy vấn Tổng đoạn (Range Add - Range Sum)
- * 
- * ```cpp
- * // 1. Định nghĩa Node (Tp) và Lazy Tag (Tg)
- * struct Tp {
- *     long long sum;
- *     int len; // Lưu độ dài đoạn để tính: sum += add * len
- * };
- * 
- * struct Tg {
- *     long long add;
- * };
- * 
- * // 2. Định nghĩa các hàm thao tác
- * Tp op(Tp a, Tp b) {
- *     return {a.sum + b.sum, a.len + b.len};
- * }
- * 
- * Tp e() {
- *     return {0, 0}; // Node rỗng
- * }
- * 
- * Tp mapping(Tg f, Tp x) {
- *     return {x.sum + f.add * x.len, x.len}; 
- * }
- * 
- * Tg composition(Tg f, Tg g) {
- *     return {f.add + g.add}; // f là tag mới, g là tag cũ
- * }
- * 
- * Tg id() {
- *     return {0}; // Tag không làm thay đổi giá trị
- * }
- * 
- * // 3. Cách khởi tạo và sử dụng
- * void solve() {
- *     int n = 5;
- *     std::vector<Tp> a(n, {0, 1}); // Ban đầu các phần tử = 0, mỗi lá có len = 1
- *     
- *     lazy_segment_tree<Tp, op, e, Tg, mapping, composition, id> seg(a);
- *     
- *     seg.range_apply(1, 4, {5});                 // Cộng 5 vào đoạn [1, 4)
- *     long long total = seg.range_query(1, 4).sum; // Lấy tổng đoạn [1, 4)
- * }
- * ```
+ *
+ * @tparam Spec Kiểu Lazy Monoid (vd: `cp::ds::lazy_monoid::range_add_sum<long long>`)
+ *               HOẶC kiểu dữ liệu nút `Info`.
+ * @tparam fop   (Tùy chọn) Hàm gộp 2 nút con `op(a, b)` (nhận `Info` hoặc `const Info&`).
+ * @tparam fe    (Tùy chọn) Hàm trả về nút đơn vị `e()`.
+ * @tparam Tag   (Tùy chọn) Kiểu dữ liệu thẻ lười (Lazy Tag).
+ * @tparam fmap  (Tùy chọn) Hàm áp tag `f` lên nút `x`: `mapping(f, x)`.
+ * @tparam fcomp (Tùy chọn) Hàm gộp tag mới `f` vào tag cũ `g`: `composition(f, g)` = `f(g(x))`.
+ * @tparam fid   (Tùy chọn) Hàm trả về tag đơn vị `id()`.
+ *
+ * @note **Thứ tự gộp tag:** `composition(f, g)` tương đương toán học với `f(g(x))`,
+ *       trong đó `f` là tag mới đến sau, `g` là tag cũ đang tồn tại trên nút.
+ *
+ * @par Cách 1: Dùng preset Lazy Monoid
+ * @code
+ * using LM = cp::ds::lazy_monoid::range_add_sum<long long>;
+ * std::vector<LM::value_type> a(n, {0, 1});
+ * cp::ds::lazy_segment_tree<LM> seg(a);
+ * seg.range_apply(1, 4, 5);
+ * long long total = seg.range_query(1, 4).sum;
+ * @endcode
+ *
+ * @par Cách 2: Tự định nghĩa struct + hàm (truyền `const&` để tránh copy)
+ * @code
+ * struct Info { long long sum; int len; };
+ * struct Tag  { long long add; };
+ * Info op(const Info& a, const Info& b) { return {a.sum + b.sum, a.len + b.len}; }
+ * Info e() { return {0, 0}; }
+ * Info mapping(const Tag& f, const Info& x) { return {x.sum + f.add * x.len, x.len}; }
+ * Tag  composition(const Tag& f, const Tag& g) { return {f.add + g.add}; }
+ * Tag  id() { return {0}; }
+ * cp::ds::lazy_segment_tree<Info, op, e, Tag, mapping, composition, id> seg(a);
+ * @endcode
  */
 template <
-    class Tp, 
-    Tp (*fop)(Tp, Tp),
-    Tp (*fe)(),
-    class Tg, 
-    Tp (*fmap)(Tg, Tp), 
-    Tg (*fcomp)(Tg, Tg), 
-    Tg (*fid)()
+    class Spec,
+    auto fop = nullptr,
+    auto fe = nullptr,
+    class Tag = void,
+    auto fmap = nullptr,
+    auto fcomp = nullptr,
+    auto fid = nullptr
 >
 class lazy_segment_tree {
 public:
-    using value_type = Tp;
-    using lazy_type  = Tg;
+    using lazy_monoid_type = cp::traits::resolve_lazy_monoid_t<Spec, fop, fe, Tag, fmap, fcomp, fid>;
+    using value_type = typename lazy_monoid_type::value_type;
+    using lazy_type = typename lazy_monoid_type::lazy_type;
 
-    static constexpr value_type op(value_type a, value_type b) {
-        return fop(a, b);
+    static constexpr value_type op(const value_type& a, const value_type& b) {
+        return lazy_monoid_type::op(a, b);
     }
 
     static constexpr value_type e() {
-        return fe();
+        return lazy_monoid_type::e();
     }
 
-    static constexpr value_type mapping(lazy_type f, value_type x) {
-        return fmap(f, x);
+    static constexpr value_type mapping(const lazy_type& f, const value_type& x) {
+        return lazy_monoid_type::mapping(f, x);
     }
 
-    static constexpr lazy_type composition(lazy_type f, lazy_type g) {
-        return fcomp(f, g);
+    static constexpr lazy_type composition(const lazy_type& f, const lazy_type& g) {
+        return lazy_monoid_type::composition(f, g);
     }
 
     static constexpr lazy_type id() {
-        return fid();
+        return lazy_monoid_type::id();
     }
 
     /// @brief Khởi tạo cây rỗng
@@ -117,8 +95,12 @@ public:
 
     /// @brief Cấp phát lại cây với n phần tử, giá trị mặc định là val
     void init(int n, const value_type& val = e()) {
-        std::vector<value_type> data(n, val);
-        init(data);
+        this->n = n;
+        for (size = 1, height = 0; size < this->n; size <<= 1, ++height);
+        lazy.assign(2 * size, id());
+        tree.assign(2 * size, e());
+        for (int i = 0; i < this->n; ++i) tree[size + i] = val;
+        for (int i = size - 1; i > 0; --i) pull(i);
     }
 
     /// @brief Xây dựng lại cây từ một mảng có sẵn

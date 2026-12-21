@@ -1,6 +1,8 @@
 #include <vector>
 #include <cassert>
 #include <algorithm>
+#include <optional>
+#include <utility>
 
 #ifndef CP_DS_TREE_DSU_ROLLBACK
 #define CP_DS_TREE_DSU_ROLLBACK
@@ -14,22 +16,31 @@ public:
         history.reserve(n);
     }
 
-    bool merge(int a, int b) {
+    /**
+     * @brief Gộp hai thành phần chứa `a` và `b` theo kích thước (hỗ trợ rollback).
+     * @return `{new_root, old_root}` (`first` là gốc mới, `second` là gốc cũ bị gộp),
+     *         hoặc `std::nullopt` nếu đã chung thành phần (không ghi vào `history`).
+     * @note Có thể dùng trực tiếp trong `if (d.merge(a, b))` như `bool`.
+     */
+    std::optional<std::pair<int, int>> merge(int a, int b) {
         assert(0 <= a && a < n);
         assert(0 <= b && b < n);
         a = leader(a);
         b = leader(b);
-        if (a == b) return false;
+        if (a == b) 
+            return std::nullopt;
 
-        if (-f[a] < -f[b]) std::swap(a, b);
+        if (-f[a] < -f[b]) 
+            std::swap(a, b);
 
         history.push_back({a, f[a], b, f[b]});
 
         f[a] += f[b];
         f[b] = a;
         --comp;
-        return true;
+        return std::pair{a, b};
     }
+
 
     [[nodiscard]] bool same(int a, int b) const {
         assert(0 <= a && a < n);

@@ -1,5 +1,6 @@
 #include <vector>
 #include <cassert>
+#include "../../../traits/algebra.hpp"
 
 #ifndef CP_DS_QUERY_SEGMENT_TREE_2D
 #define CP_DS_QUERY_SEGMENT_TREE_2D
@@ -7,27 +8,34 @@ namespace cp {
 namespace ds {
 
 /**
- * @brief Cấu trúc dữ liệu Segment Tree 2 Chiều (2D Segment Tree).
- * 
- * @tparam Tp Kiểu dữ liệu của các phần tử.
- * @tparam op Con trỏ hàm định nghĩa phép toán kết hợp (vd: cộng, max, min).
- * @tparam e Con trỏ hàm trả về phần tử đơn vị.
+ * @brief Cấu trúc dữ liệu Segment Tree 2 Chiều (hỗ trợ cả Monoid struct lẫn truyền hàm rời).
+ *
+ * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `Info`.
+ * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `Info`, `const Info&`, hoặc lambda không capture.
+ * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ *
+ * @par Ví dụ:
+ * @code
+ * cp::ds::segment_tree_2d<cp::ds::monoid::max<int>> seg2d_1(n, m);
+ * cp::ds::segment_tree_2d<Info, op, e> seg2d_2(n, m);
+ * @endcode
  */
 template <
-    class Tp, 
-    Tp (*fop)(Tp, Tp),
-    Tp (*fe)()
+    class Spec,
+    auto fop = nullptr,
+    auto fe = nullptr
 >
 class segment_tree_2d {
 public:
-    using value_type = Tp;
+    using monoid_type = cp::traits::resolve_monoid_t<Spec, fop, fe>;
+    using value_type = typename monoid_type::value_type;
 
-    static constexpr value_type op(value_type a, value_type b) {
-        return fop(a, b);
+    static constexpr value_type op(const value_type& a, const value_type& b) {
+        return monoid_type::op(a, b);
     }
 
     static constexpr value_type e() {
-        return fe();
+        return monoid_type::e();
     }
 
 

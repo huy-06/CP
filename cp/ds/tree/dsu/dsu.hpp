@@ -1,6 +1,8 @@
 #include <vector>
 #include <cassert>
 #include <algorithm>
+#include <optional>
+#include <utility>
 
 #ifndef CP_DS_TREE_DSU
 #define CP_DS_TREE_DSU
@@ -12,17 +14,25 @@ class dsu {
 public:
     explicit dsu(int n = 0) : n(n), comps(n), f(n, -1) {}
 
-    bool merge(int a, int b) {
+    /**
+     * @brief Gộp hai thành phần chứa `a` và `b` (Union by Size).
+     * @return `{new_root, old_root}` (`first` là gốc mới, `second` là gốc cũ bị gộp),
+     *         hoặc `std::nullopt` nếu `a` và `b` đã chung thành phần.
+     * @note Có thể dùng trực tiếp trong `if (d.merge(a, b))` như `bool`.
+     */
+    std::optional<std::pair<int, int>> merge(int a, int b) {
         assert(0 <= a && a < n);
         assert(0 <= b && b < n);
         a = leader(a);
         b = leader(b);
-        if (a == b) return false;
-        if (-f[a] < -f[b]) std::swap(a, b);
+        if (a == b) 
+            return std::nullopt;
+        if (-f[a] < -f[b]) 
+            std::swap(a, b);
         f[a] += f[b];
         f[b] = a;
         --comps;
-        return true;
+        return std::pair{a, b};
     }
 
     [[nodiscard]] bool same(int a, int b) {

@@ -3,6 +3,7 @@
 #include <random>
 #include <utility>
 #include <algorithm>
+#include "../../../traits/algebra.hpp"
 
 #ifndef CP_DS_QUERY_LAZY_IMPLICIT_TREAP
 #define CP_DS_QUERY_LAZY_IMPLICIT_TREAP
@@ -10,43 +11,71 @@ namespace cp {
 namespace ds {
 
 /**
- * @brief Cấu trúc dữ liệu Implicit Treap Lazy Propagation.
- * 
+ * @brief Cấu trúc dữ liệu Implicit Treap Lazy Propagation
+ *        (hỗ trợ cả Lazy Monoid struct lẫn truyền hàm rời).
+ *
  * Cho phép Chèn, Xóa, Đảo ngược, Di chuyển đoạn, Cập nhật đoạn và Truy vấn đoạn trong O(log N).
- * Sử dụng node Pool (Mảng tĩnh) để đạt hiệu năng tối đa.
+ * Sử dụng Node Pool (mảng liên tiếp) để tối ưu bộ nhớ và cache.
+ *
+ * @tparam Spec Kiểu Lazy Monoid (vd: `cp::ds::lazy_monoid::range_add_sum<long long>`)
+ *               HOẶC kiểu dữ liệu nút `Info`.
+ * @tparam fop   (Tùy chọn) Hàm gộp 2 nút con `op(a, b)` (nhận `Info` hoặc `const Info&`).
+ * @tparam fe    (Tùy chọn) Hàm trả về nút đơn vị `e()`.
+ * @tparam Tag   (Tùy chọn) Kiểu dữ liệu thẻ lười (Lazy Tag).
+ * @tparam fmap  (Tùy chọn) Hàm áp tag `f` lên nút `x`: `mapping(f, x)`.
+ * @tparam fcomp (Tùy chọn) Hàm gộp tag mới `f` vào tag cũ `g`: `composition(f, g)` = `f(g(x))`.
+ * @tparam fid   (Tùy chọn) Hàm trả về tag đơn vị `id()`.
+ *
+ * @note **Thứ tự gộp tag:** `composition(f, g)` tương đương `f(g(x))`,
+ *       trong đó `f` là tag mới đến sau, `g` là tag cũ đang nằm trên nút.
+ *
+ * @par Cách 1: Dùng preset Lazy Monoid
+ * @code
+ * using LM = cp::ds::lazy_monoid::range_add_sum<long long>;
+ * std::vector<LM::value_type> a(n, {0, 1});
+ * cp::ds::lazy_implicit_treap<LM> tr(a);
+ * tr.range_apply(l, r, 5);
+ * long long ans = tr.range_query(l, r).sum;
+ * @endcode
+ *
+ * @par Cách 2: Tự định nghĩa struct + hàm (dùng `const&` để tránh copy)
+ * @code
+ * cp::ds::lazy_implicit_treap<Info, op, e, Tag, mapping, composition, id> tr(a);
+ * @endcode
  */
 template <
-    class Tp, 
-    Tp (*fop)(Tp, Tp),
-    Tp (*fe)(),
-    class Tg, 
-    Tp (*fmap)(Tg, Tp), 
-    Tg (*fcomp)(Tg, Tg), 
-    Tg (*fid)()
+    class Spec,
+    auto fop = nullptr,
+    auto fe = nullptr,
+    class Tag = void,
+    auto fmap = nullptr,
+    auto fcomp = nullptr,
+    auto fid = nullptr
 >
 class lazy_implicit_treap {
 public:
-    using value_type = Tp;
-    using lazy_type  = Tg;
+    using lazy_monoid_type = cp::traits::resolve_lazy_monoid_t<Spec, fop, fe, Tag, fmap, fcomp, fid>;
+    using value_type = typename lazy_monoid_type::value_type;
+    using lazy_type = typename lazy_monoid_type::lazy_type;
 
-    static constexpr value_type op(value_type a, value_type b) {
-        return fop(a, b);
+    static constexpr value_type op(const value_type& a, const value_type& b) {
+        return lazy_monoid_type::op(a, b);
     }
 
     static constexpr value_type e() {
-        return fe();
+        return lazy_monoid_type::e();
     }
 
-    static constexpr value_type mapping(lazy_type f, value_type x) {
-        return fmap(f, x);
+    static constexpr value_type mapping(const lazy_type& f, const value_type& x) {
+        return lazy_monoid_type::mapping(f, x);
     }
 
-    static constexpr lazy_type composition(lazy_type f, lazy_type g) {
-        return fcomp(f, g);
+    static constexpr lazy_type composition(const lazy_type& f, const lazy_type& g) {
+        return lazy_monoid_type::composition(f, g);
     }
 
     static constexpr lazy_type id() {
-        return fid();
+        return lazy_monoid_type::id();
     }
 
     /// @brief Khởi tạo cây rỗng
@@ -68,7 +97,7 @@ public:
     void clear() {
         nodes.clear();
         freelist.clear();
-        nodes.emplace_back(); 
+        nodes.emplace_back();
         nodes[0].size = 0;
         nodes[0].acc = e();
         nodes[0].tag = id();
@@ -78,18 +107,40 @@ public:
         root = 0;
     }
 
-    /// @brief Khởi tạo lại cây với n phần tử val
+    /// @brief Khởi tạo lại cây với n phần tử val trong thời gian O(N)
     void init(int n, const value_type& val = e()) {
-        std::vector<value_type> data(n, val);
-        init(data);
+        clear();
+        if (n <= 0) return;
+
+        nodes.reserve(static_cast<std::size_t>(n) + 1);
+        std::vector<int> st;
+        st.reserve(n);
+
+        for (int i = 0; i < n; ++i) {
+            int u = alloc_node(val);
+            int last = 0;
+            while (!st.empty() && nodes[st.back()].pri < nodes[u].pri) {
+                last = st.back();
+                st.pop_back();
+            }
+            nodes[u].l = last;
+            if (!st.empty()) {
+                nodes[st.back()].r = u;
+            }
+            st.push_back(u);
+        }
+
+        root = st[0];
+        pull_subtree(root);
     }
 
-    /// @brief Khởi tạo lại cây từ vector data trong thời gian
+    /// @brief Khởi tạo lại cây từ vector data trong thời gian O(N)
     void init(const std::vector<value_type>& data) {
         clear();
         int n = static_cast<int>(data.size());
         if (n == 0) return;
 
+        nodes.reserve(static_cast<std::size_t>(n) + 1);
         std::vector<int> st;
         st.reserve(n);
 
@@ -108,14 +159,12 @@ public:
         }
 
         root = st[0];
-        
-        auto dfs_pull = [&](auto& self, int u) -> void {
-            if (!u) return;
-            self(self, nodes[u].l);
-            self(self, nodes[u].r);
-            pull(u);
-        };
-        dfs_pull(dfs_pull, root);
+        pull_subtree(root);
+    }
+
+    /// @brief Dự trữ trước bộ nhớ cho n node để tránh tái cấp phát
+    void reserve(int n) {
+        nodes.reserve(static_cast<std::size_t>(n) + 1);
     }
 
     /// @brief Số lượng phần tử hiện tại
@@ -308,14 +357,33 @@ private:
         return u ? nodes[u].size : 0;
     }
 
-    value_type get_acc(int u) const {
-        return u ? nodes[u].acc : e();
+    /// @brief Trả về tham chiếu hằng tới acc của node (node 0 luôn giữ e(), tránh copy).
+    const value_type& get_acc(int u) const {
+        return nodes[u].acc;
     }
 
+    /// @brief Gộp size và acc cho node u từ 2 con (tránh gọi op thừa với e() khi thiếu con).
     void pull(int u) {
         if (!u) return;
-        nodes[u].size = 1 + get_size(nodes[u].l) + get_size(nodes[u].r);
-        nodes[u].acc = op(get_acc(nodes[u].l), op(nodes[u].val, get_acc(nodes[u].r)));
+        int l = nodes[u].l;
+        int r = nodes[u].r;
+        nodes[u].size = 1 + get_size(l) + get_size(r);
+        if (l && r) {
+            nodes[u].acc = op(op(nodes[l].acc, nodes[u].val), nodes[r].acc);
+        } else if (l) {
+            nodes[u].acc = op(nodes[l].acc, nodes[u].val);
+        } else if (r) {
+            nodes[u].acc = op(nodes[u].val, nodes[r].acc);
+        } else {
+            nodes[u].acc = nodes[u].val;
+        }
+    }
+
+    void pull_subtree(int u) {
+        if (!u) return;
+        pull_subtree(nodes[u].l);
+        pull_subtree(nodes[u].r);
+        pull(u);
     }
 
     void apply(int u, const lazy_type& f) {

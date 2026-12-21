@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include "../../../traits/algebra.hpp"
 
 #ifndef CP_DS_DISJOINT_SPARSE_TABLE
 #define CP_DS_DISJOINT_SPARSE_TABLE
@@ -10,38 +11,37 @@ namespace ds {
 
 /**
  * @brief Disjoint Sparse Table cho truy vấn O(1) trên đoạn tĩnh.
- * Phù hợp với các phép toán có tính kết hợp (như nhân, cộng, min, max, gcd...).
+ *
+ * Chỉ yêu cầu phép toán **kết hợp** (KHÔNG cần lũy đẳng như Sparse Table / RMQ thường),
+ * phù hợp với: cộng, nhân, xor, min, max, gcd, nhân ma trận...
  * KHÔNG hỗ trợ cập nhật (Static range queries).
- * 
- * @tparam Tp Kiểu dữ liệu của các phần tử.
- * @tparam op Con trỏ hàm định nghĩa phép toán kết hợp 2 phần tử (ví dụ: cộng, max, min).
- *            Hàm này phải thỏa mãn tính kết hợp: op(a, op(b, c)) == op(op(a, b), c).
- * @tparam e Con trỏ hàm trả về phần tử đơn vị (Identity element) của phép toán `op`.
- * 
- * @par Ví dụ sử dụng:
+ *
+ * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::mul<long long>`) HOẶC kiểu phần tử `Info`.
+ * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `Info`, `const Info&`, hoặc lambda không capture.
+ * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ *
+ * @par Ví dụ:
  * @code
- * using Tp = int;
- * Tp op(Tp a, Tp b) { return std::min(a, b); }
- * Tp e() { return 1e9; } // Vô cùng lớn đối với phép tìm min
- * 
- * cp::ds::disjoint_sparse_table<Tp, op, e> dst(data);
+ * cp::ds::disjoint_sparse_table<cp::ds::monoid::min<int>> dst1(data);
+ * cp::ds::disjoint_sparse_table<Info, op, e> dst2(data);
  * @endcode
  */
 template <
-    class Tp, 
-    Tp (*fop)(Tp, Tp),
-    Tp (*fe)()
+    class Spec,
+    auto fop = nullptr,
+    auto fe = nullptr
 >
 class disjoint_sparse_table {
 public:
-    using value_type = Tp;
+    using monoid_type = cp::traits::resolve_monoid_t<Spec, fop, fe>;
+    using value_type = typename monoid_type::value_type;
 
-    static constexpr value_type op(value_type a, value_type b) {
-        return fop(a, b);
+    static constexpr value_type op(const value_type& a, const value_type& b) {
+        return monoid_type::op(a, b);
     }
 
     static constexpr value_type e() {
-        return fe();
+        return monoid_type::e();
     }
 
     disjoint_sparse_table() : n(0) {}
@@ -84,6 +84,16 @@ public:
                 }
             }
         }
+    }
+
+    /**
+     * @brief Truy vấn giá trị tại vị trí `p` (0-indexed) trong O(1).
+     * @param p chỉ số phần tử cần lấy (0 <= p < n)
+     * @return Giá trị phần tử tại vị trí `p`
+     */
+    value_type point_query(int p) const {
+        assert(0 <= p && p < n);
+        return data_copy[p];
     }
 
     /**

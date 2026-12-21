@@ -1,99 +1,169 @@
 #include <vector>
 #include <cassert>
+#include <concepts>
+#include "fenwick_tree.hpp"
 
 #ifndef CP_DS_QUERY_FENWICK_TREE_2D
 #define CP_DS_QUERY_FENWICK_TREE_2D
 namespace cp {
 namespace ds {
 
-template <typename Tp>
+/**
+ * @brief Cấu trúc dữ liệu Fenwick Tree 2 Chiều tổng quát theo Monoid / Group.
+ *
+ * - Hỗ trợ `add` và `prefix_query` với mọi **Monoid giao hoán**.
+ * - Hỗ trợ `rect_query`, `point_query`, `modify` khi có nghịch đảo `inv` (**Group**).
+ *
+ * @tparam Spec Kiểu phần tử `Tp` (tự hiểu thành `monoid::add<Tp>`), Monoid/Group struct, hoặc `Tp` kèm hàm rời.
+ * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)`.
+ * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ * @tparam finv  (Tùy chọn) Hàm trả về phần tử nghịch đảo `inv(a)`.
+ */
+template <
+    typename Spec,
+    auto fop = nullptr,
+    auto fe = nullptr,
+    auto finv = nullptr
+>
 class fenwick_tree_2d {
 public:
-    using value_type = Tp;
+    using monoid_type = cp::internal::resolve_fenwick_monoid_t<Spec, fop, fe, finv>;
+    using value_type = typename monoid_type::value_type;
 
+    static_assert(cp::traits::commutative_monoid<monoid_type>,
+                  "fenwick_tree_2d requires a commutative monoid.");
+
+    static constexpr value_type op(const value_type& a, const value_type& b) {
+        return monoid_type::op(a, b);
+    }
+
+    static constexpr value_type e() {
+        return monoid_type::e();
+    }
+
+    static constexpr value_type inv(const value_type& a)
+        requires cp::traits::group<monoid_type>
+    {
+        return monoid_type::inv(a);
+    }
+
+    /// @brief Khởi tạo cây rỗng
     fenwick_tree_2d() : n(0), m(0) {}
 
-    fenwick_tree_2d(int n, int m, const value_type& val = value_type()) {
+    /// @brief Khởi tạo cây kích thước n x m, giá trị mặc định val (mặc định e())
+    fenwick_tree_2d(int n, int m, const value_type& val = e()) {
         init(n, m, val);
     }
 
+    /// @brief Khởi tạo cây từ mảng 2D có sẵn
     template <typename T>
-    fenwick_tree_2d(const std::vector<std::vector<T>>& data) {
+    explicit fenwick_tree_2d(const std::vector<std::vector<T>>& data) {
         init(data);
     }
 
-    void init(int n, int m, const value_type& val = value_type()) {
-        std::vector<std::vector<value_type>> data(n, std::vector<value_type>(m, val));
-        init(data);
+    /// @brief Cấp phát lại cây kích thước n x m với giá trị mặc định val
+    void init(int n, int m, const value_type& val = e()) {
+        this->n = n;
+        this->m = m;
+        tree.assign(n * m, e());
+        if constexpr (std::equality_comparable<value_type>) {
+            if (val == e()) return;
+        }
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < m; ++j) {
+                add(i, j, val);
+            }
+        }
     }
 
+    /// @brief Xây dựng lại cây từ mảng 2D có sẵn
     template <typename T>
     void init(const std::vector<std::vector<T>>& data) {
         n = static_cast<int>(data.size());
         if (n == 0) {
             m = 0;
+            tree.clear();
             return;
         }
-        
-        m = static_cast<int>(data[0].size());
 
-        tree.assign(n * m, value_type());
+        m = static_cast<int>(data[0].size());
+        tree.assign(n * m, e());
+        const value_type zero = e();
         for (int i = 0; i < n; ++i) {
             for (int j = 0; j < m; ++j) {
-                if (value_type(data[i][j]) != value_type()) {
-                    add(i, j, value_type(data[i][j]));
+                value_type v = static_cast<value_type>(data[i][j]);
+                if constexpr (std::equality_comparable<value_type>) {
+                    if (v == zero) continue;
                 }
+                add(i, j, v);
             }
         }
     }
 
+    /// @brief Kết hợp thêm `val` vào ô (x, y) (`a[x][y] = op(a[x][y], val)`)
     void add(int x, int y, const value_type& val) {
         assert(0 <= x && x < n);
         assert(0 <= y && y < m);
 
         for (int i = x + 1; i <= n; i += i & -i) {
             for (int j = y + 1; j <= m; j += j & -j) {
-                tree[(i - 1) * m + j - 1] += val;
+                int idx = (i - 1) * m + j - 1;
+                tree[idx] = op(tree[idx], val);
             }
         }
     }
 
-    void modify(int x, int y, const value_type& val) {
-        assert(0 <= x && x < n);
-        assert(0 <= y && y < m);
-        
-        value_type cur = rect_sum(x, y, x + 1, y + 1);
-        add(x, y, val - cur);
-    }
-
-    value_type point_sum(int x, int y) const {
+    /// @brief Gán giá trị `val` tại ô (x, y) (yêu cầu Group có `inv`)
+    void modify(int x, int y, const value_type& val)
+        requires cp::traits::group<monoid_type>
+    {
         assert(0 <= x && x < n);
         assert(0 <= y && y < m);
 
-        return rect_sum(x, y, x + 1, y + 1);
+        value_type cur = point_query(x, y);
+        add(x, y, op(val, inv(cur)));
     }
 
-    // range [xs, xe), [ys, ye)
-    value_type rect_sum(int xs, int ys, int xe, int ye) const {
+    /// @brief Truy vấn tiền tố hình chữ nhật [0, x) x [0, y)
+    value_type prefix_query(int x, int y) const {
+        assert(0 <= x && x <= n);
+        assert(0 <= y && y <= m);
+
+        value_type ans = e();
+        for (int i = x; i > 0; i -= i & -i) {
+            for (int j = y; j > 0; j -= j & -j) {
+                ans = op(ans, tree[(i - 1) * m + j - 1]);
+            }
+        }
+        return ans;
+    }
+
+    /// @brief Lấy giá trị tại ô (x, y) (yêu cầu Group có `inv`)
+    value_type point_query(int x, int y) const
+        requires cp::traits::group<monoid_type>
+    {
+        assert(0 <= x && x < n);
+        assert(0 <= y && y < m);
+
+        return rect_query(x, y, x + 1, y + 1);
+    }
+
+    /// @brief Truy vấn hình chữ nhật [xs, xe) x [ys, ye) (yêu cầu Group có `inv`)
+    value_type rect_query(int xs, int ys, int xe, int ye) const
+        requires cp::traits::group<monoid_type>
+    {
         assert(0 <= xs && xs <= xe && xe <= n);
         assert(0 <= ys && ys <= ye && ye <= m);
-        if (xs == xe || ys == ye) return value_type();
-        return prefix_sum(xe, ye) - prefix_sum(xs, ye) - prefix_sum(xe, ys) + prefix_sum(xs, ys);
+        if (xs == xe || ys == ye) return e();
+
+        value_type pos = op(prefix_query(xe, ye), prefix_query(xs, ys));
+        value_type neg = op(prefix_query(xs, ye), prefix_query(xe, ys));
+        return op(pos, inv(neg));
     }
 
 private:
     int n, m;
     std::vector<value_type> tree;
-
-    value_type prefix_sum(int x, int y) const {
-        value_type ans = 0;
-        for (int i = x; i > 0; i -= i & -i) {
-            for (int j = y; j > 0; j -= j & -j) {
-                ans += tree[(i - 1) * m + j - 1];
-            }
-        }
-        return ans;
-    }
 };
 
 } // namespace ds

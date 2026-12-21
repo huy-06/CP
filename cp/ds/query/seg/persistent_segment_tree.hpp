@@ -1,6 +1,7 @@
 #include <vector>
 #include <cassert>
 #include <algorithm>
+#include "../../../traits/algebra.hpp"
 
 #ifndef CP_DS_PERSISTENT_SEGMENT_TREE
 #define CP_DS_PERSISTENT_SEGMENT_TREE
@@ -8,29 +9,34 @@ namespace cp {
 namespace ds {
 
 /**
- * @brief Cấu trúc dữ liệu Persistent Segment Tree.
- * 
- * @tparam Tp Kiểu dữ liệu của các phần tử trong Cây.
- * @tparam op Con trỏ hàm định nghĩa phép toán kết hợp 2 phần tử (vd: cộng, max, min).
- *            Thỏa mãn: op(a, op(b, c)) == op(op(a, b), c).
- * @tparam e Con trỏ hàm trả về phần tử đơn vị (Identity element) của phép toán `op`.
- *           Thỏa mãn: op(a, e()) == op(e(), a) == a.
+ * @brief Cấu trúc dữ liệu Persistent Segment Tree (hỗ trợ cả Monoid struct lẫn truyền hàm rời).
+ *
+ * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `Info`.
+ * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `Info`, `const Info&`, hoặc lambda không capture.
+ * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ *
+ * @par Ví dụ:
+ * @code
+ * cp::ds::persistent_segment_tree<cp::ds::monoid::add<int>> pst1(n);
+ * cp::ds::persistent_segment_tree<Info, op, e> pst2(n);
+ * @endcode
  */
 template <
-    class Tp, 
-    Tp (*fop)(Tp, Tp),
-    Tp (*fe)()
+    class Spec,
+    auto fop = nullptr,
+    auto fe = nullptr
 >
 class persistent_segment_tree {
 public:
-    using value_type = Tp;
+    using monoid_type = cp::traits::resolve_monoid_t<Spec, fop, fe>;
+    using value_type = typename monoid_type::value_type;
 
-    static constexpr value_type op(value_type a, value_type b) {
-        return fop(a, b);
+    static constexpr value_type op(const value_type& a, const value_type& b) {
+        return monoid_type::op(a, b);
     }
 
     static constexpr value_type e() {
-        return fe();
+        return monoid_type::e();
     }
 
 

@@ -3,6 +3,7 @@
 #include <random>
 #include <utility>
 #include <algorithm>
+#include "../../../traits/algebra.hpp"
 
 #ifndef CP_DS_QUERY_IMPLICIT_TREAP
 #define CP_DS_QUERY_IMPLICIT_TREAP
@@ -10,32 +11,46 @@ namespace cp {
 namespace ds {
 
 /**
- * @brief Cấu trúc dữ liệu Implicit Treap.
- * 
+ * @brief Cấu trúc dữ liệu Implicit Treap (hỗ trợ cả Monoid struct lẫn truyền hàm rời).
+ *
  * Cho phép Chèn, Xóa, Đảo ngược, Di chuyển đoạn và Truy vấn đoạn trong O(log N).
- * Sử dụng Node Pool (Mảng tĩnh) để đạt hiệu năng tối đa.
- * 
- * @tparam Tp Kiểu dữ liệu của phần tử
- * @tparam op Phép toán kết hợp 2 node Tp: op(a, b)
- * @tparam e Hàm trả về phần tử đơn vị của Tp
+ * Sử dụng Node Pool (mảng liên tiếp) để tối ưu bộ nhớ và cache.
+ *
+ * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `Info`.
+ * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — chấp nhận `(Info, Info)`,
+ *               `(const Info&, const Info&)` hoặc lambda không capture (C++20).
+ * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ *
+ * @par Cách 1: Dùng preset Monoid
+ * @code
+ * cp::ds::implicit_treap<cp::ds::monoid::add<long long>> tr(n);
+ * @endcode
+ *
+ * @par Cách 2: Tự định nghĩa `Info`, `op`, `e` (dùng `const Info&` để tránh copy)
+ * @code
+ * struct Info { long long sum; };
+ * Info op(const Info& a, const Info& b) { return {a.sum + b.sum}; }
+ * Info e() { return {0}; }
+ * cp::ds::implicit_treap<Info, op, e> tr(n);
+ * @endcode
  */
 template <
-    class Tp, 
-    Tp (*fop)(Tp, Tp),
-    Tp (*fe)()
+    class Spec,
+    auto fop = nullptr,
+    auto fe = nullptr
 >
 class implicit_treap {
 public:
-    using value_type = Tp;
+    using monoid_type = cp::traits::resolve_monoid_t<Spec, fop, fe>;
+    using value_type = typename monoid_type::value_type;
 
-    static constexpr value_type op(value_type a, value_type b) {
-        return fop(a, b);
+    static constexpr value_type op(const value_type& a, const value_type& b) {
+        return monoid_type::op(a, b);
     }
 
     static constexpr value_type e() {
-        return fe();
+        return monoid_type::e();
     }
-
 
     /// @brief Khởi tạo cây rỗng
     implicit_treap() : root(0) {
@@ -56,7 +71,7 @@ public:
     void clear() {
         nodes.clear();
         freelist.clear();
-        nodes.emplace_back(); 
+        nodes.emplace_back();
         nodes[0].size = 0;
         nodes[0].acc = e();
         nodes[0].rev = false;
@@ -64,10 +79,31 @@ public:
         root = 0;
     }
 
-    /// @brief Khởi tạo lại cây với n phần tử val
+    /// @brief Khởi tạo lại cây với n phần tử val trong thời gian O(N)
     void init(int n, const value_type& val = e()) {
-        std::vector<value_type> data(n, val);
-        init(data);
+        clear();
+        if (n <= 0) return;
+
+        nodes.reserve(static_cast<std::size_t>(n) + 1);
+        std::vector<int> st;
+        st.reserve(n);
+
+        for (int i = 0; i < n; ++i) {
+            int u = alloc_node(val);
+            int last = 0;
+            while (!st.empty() && nodes[st.back()].pri < nodes[u].pri) {
+                last = st.back();
+                st.pop_back();
+            }
+            nodes[u].l = last;
+            if (!st.empty()) {
+                nodes[st.back()].r = u;
+            }
+            st.push_back(u);
+        }
+
+        root = st[0];
+        pull_subtree(root);
     }
 
     /// @brief Khởi tạo lại cây từ vector data trong thời gian O(N)
@@ -76,6 +112,7 @@ public:
         int n = static_cast<int>(data.size());
         if (n == 0) return;
 
+        nodes.reserve(static_cast<std::size_t>(n) + 1);
         std::vector<int> st;
         st.reserve(n);
 
@@ -94,14 +131,12 @@ public:
         }
 
         root = st[0];
-        
-        auto dfs_pull = [&](auto& self, int u) -> void {
-            if (!u) return;
-            self(self, nodes[u].l);
-            self(self, nodes[u].r);
-            pull(u);
-        };
-        dfs_pull(dfs_pull, root);
+        pull_subtree(root);
+    }
+
+    /// @brief Dự trữ trước bộ nhớ cho n node để tránh tái cấp phát
+    void reserve(int n) {
+        nodes.reserve(static_cast<std::size_t>(n) + 1);
     }
 
     /// @brief Số lượng phần tử hiện tại
@@ -280,14 +315,33 @@ private:
         return u ? nodes[u].size : 0;
     }
 
-    value_type get_acc(int u) const {
-        return u ? nodes[u].acc : e();
+    /// @brief Trả về tham chiếu hằng tới acc của node (node 0 luôn giữ e(), tránh copy).
+    const value_type& get_acc(int u) const {
+        return nodes[u].acc;
     }
 
+    /// @brief Gộp size và acc cho node u từ 2 con (tránh gọi op thừa với e() khi thiếu con).
     void pull(int u) {
         if (!u) return;
-        nodes[u].size = 1 + get_size(nodes[u].l) + get_size(nodes[u].r);
-        nodes[u].acc = op(get_acc(nodes[u].l), op(nodes[u].val, get_acc(nodes[u].r)));
+        int l = nodes[u].l;
+        int r = nodes[u].r;
+        nodes[u].size = 1 + get_size(l) + get_size(r);
+        if (l && r) {
+            nodes[u].acc = op(op(nodes[l].acc, nodes[u].val), nodes[r].acc);
+        } else if (l) {
+            nodes[u].acc = op(nodes[l].acc, nodes[u].val);
+        } else if (r) {
+            nodes[u].acc = op(nodes[u].val, nodes[r].acc);
+        } else {
+            nodes[u].acc = nodes[u].val;
+        }
+    }
+
+    void pull_subtree(int u) {
+        if (!u) return;
+        pull_subtree(nodes[u].l);
+        pull_subtree(nodes[u].r);
+        pull(u);
     }
 
     void push(int u) {
