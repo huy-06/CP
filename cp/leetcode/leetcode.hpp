@@ -1,5 +1,5 @@
-#include "..\init\library.hpp"
-#include "..\dbg\debug.h"
+#include "../init/library.hpp"
+#include "../debug/debug.h"
 
 #ifndef LEETCODE
 #define LEETCODE

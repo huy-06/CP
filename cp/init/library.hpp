@@ -30,8 +30,7 @@
 #include <stdfloat>
 
 #include "color.hpp"
-// #include "../debug/debug.h"
-#include "../dbg/debug.hpp"
+#include "../debug/debug.hpp"
 // #include "constexpr.hpp"
 
 #endif
