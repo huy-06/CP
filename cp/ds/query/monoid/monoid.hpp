@@ -1,5 +1,6 @@
 #include <limits>
 #include <numeric>
+#include "../../../traits/group.hpp"
 #include "../../../traits/is_modint.hpp"
 
 #ifndef CP_DS_QUERY_MONOID
@@ -12,7 +13,7 @@ namespace ds {
  * Bao gồm: `segment_tree`, `persistent_segment_tree`, `segment_tree_2d`,
  * `implicit_treap`, `disjoint_sparse_table`, `fenwick_tree` (1D/2D/3D).
  *
- * @note Quy ước các cờ tính chất:
+ * **Quy ước các cờ tính chất:**
  * - `is_commutative`: phép toán giao hoán (`op(a, b) == op(b, a)`). Cần cho Fenwick Tree.
  * - `is_idempotent`: phép toán lũy đẳng (`op(a, a) == a`). Cần cho RMQ / Sparse Table.
  * - Có hàm `inv(a)`: tạo thành Group (nhóm), cho phép `range_query` và `modify` trên Fenwick Tree.
@@ -22,26 +23,11 @@ namespace monoid {
 /**
  * @brief Monoid / Group phép cộng: `op(a, b) = a + b`, `e() = 0`, `inv(a) = -a`.
  *
- * Dùng được với mọi kiểu có `operator+`, `operator-` (một ngôi) và `Tp(0)`.
+ * Dùng lại trực tiếp từ `cp::traits::add_group<Tp>`.
+ * Yêu cầu `Tp` có `operator+`, `operator-` (một ngôi) và `Tp(0)`.
  */
 template <typename Tp>
-struct add {
-    using value_type = Tp;
-    static constexpr bool is_commutative = true;
-    static constexpr bool is_idempotent = false;
-
-    static constexpr value_type op(const value_type& a, const value_type& b) {
-        return a + b;
-    }
-
-    static constexpr value_type inv(const value_type& a) {
-        return -a;
-    }
-
-    static constexpr value_type e() {
-        return value_type(0);
-    }
-};
+using add = cp::traits::add_group<Tp>;
 
 /// @brief Tên gọi khác của `add<Tp>` để tiện nhớ khi tính tổng.
 template <typename Tp>

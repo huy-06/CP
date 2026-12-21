@@ -1,7 +1,7 @@
 #include <vector>
 #include <cassert>
 #include <algorithm>
-#include "../../../traits/algebra.hpp"
+#include "../../../traits/monoid.hpp"
 
 #ifndef CP_DS_PERSISTENT_SEGMENT_TREE
 #define CP_DS_PERSISTENT_SEGMENT_TREE
@@ -11,15 +11,19 @@ namespace ds {
 /**
  * @brief Cấu trúc dữ liệu Persistent Segment Tree (hỗ trợ cả Monoid struct lẫn truyền hàm rời).
  *
- * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `Info`.
- * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `Info`, `const Info&`, hoặc lambda không capture.
- * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `info`.
+ * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `info`, `const info&`, hoặc lambda không capture.
+ * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
  *
- * @par Ví dụ:
- * @code
+ * **Ví dụ:**
+ * ```cpp
  * cp::ds::persistent_segment_tree<cp::ds::monoid::add<int>> pst1(n);
- * cp::ds::persistent_segment_tree<Info, op, e> pst2(n);
- * @endcode
+ *
+ * struct info { long long sum; };
+ * info op(const info& a, const info& b) { return {a.sum + b.sum}; }
+ * info e() { return {0}; }
+ * cp::ds::persistent_segment_tree<info, op, e> pst2(n);
+ * ```
  */
 template <
     class Spec,

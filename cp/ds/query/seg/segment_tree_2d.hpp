@@ -1,6 +1,6 @@
 #include <vector>
 #include <cassert>
-#include "../../../traits/algebra.hpp"
+#include "../../../traits/monoid.hpp"
 
 #ifndef CP_DS_QUERY_SEGMENT_TREE_2D
 #define CP_DS_QUERY_SEGMENT_TREE_2D
@@ -10,15 +10,19 @@ namespace ds {
 /**
  * @brief Cấu trúc dữ liệu Segment Tree 2 Chiều (hỗ trợ cả Monoid struct lẫn truyền hàm rời).
  *
- * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `Info`.
- * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `Info`, `const Info&`, hoặc lambda không capture.
- * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `info`.
+ * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `info`, `const info&`, hoặc lambda không capture.
+ * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
  *
- * @par Ví dụ:
- * @code
+ * **Ví dụ:**
+ * ```cpp
  * cp::ds::segment_tree_2d<cp::ds::monoid::max<int>> seg2d_1(n, m);
- * cp::ds::segment_tree_2d<Info, op, e> seg2d_2(n, m);
- * @endcode
+ *
+ * struct info { int mx; };
+ * info op(const info& a, const info& b) { return {std::max(a.mx, b.mx)}; }
+ * info e() { return {0}; }
+ * cp::ds::segment_tree_2d<info, op, e> seg2d_2(n, m);
+ * ```
  */
 template <
     class Spec,

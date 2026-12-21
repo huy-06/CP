@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
-#include "../../../traits/algebra.hpp"
+#include "../../../traits/monoid.hpp"
 
 #ifndef CP_DS_DISJOINT_SPARSE_TABLE
 #define CP_DS_DISJOINT_SPARSE_TABLE
@@ -10,21 +10,25 @@ namespace cp {
 namespace ds {
 
 /**
- * @brief Disjoint Sparse Table cho truy vấn O(1) trên đoạn tĩnh.
+ * @brief Disjoint Sparse Table cho truy vấn `O(1)` trên đoạn tĩnh.
  *
  * Chỉ yêu cầu phép toán **kết hợp** (KHÔNG cần lũy đẳng như Sparse Table / RMQ thường),
  * phù hợp với: cộng, nhân, xor, min, max, gcd, nhân ma trận...
  * KHÔNG hỗ trợ cập nhật (Static range queries).
  *
- * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::mul<long long>`) HOẶC kiểu phần tử `Info`.
- * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `Info`, `const Info&`, hoặc lambda không capture.
- * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::mul<long long>`) HOẶC kiểu phần tử `info`.
+ * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `info`, `const info&`, hoặc lambda không capture.
+ * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
  *
- * @par Ví dụ:
- * @code
+ * **Ví dụ:**
+ * ```cpp
  * cp::ds::disjoint_sparse_table<cp::ds::monoid::min<int>> dst1(data);
- * cp::ds::disjoint_sparse_table<Info, op, e> dst2(data);
- * @endcode
+ *
+ * struct info { int mn; };
+ * info op(const info& a, const info& b) { return {std::min(a.mn, b.mn)}; }
+ * info e() { return {1e9}; }
+ * cp::ds::disjoint_sparse_table<info, op, e> dst2(data);
+ * ```
  */
 template <
     class Spec,

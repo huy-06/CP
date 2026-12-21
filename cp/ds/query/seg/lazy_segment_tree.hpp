@@ -1,6 +1,6 @@
 #include <vector>
 #include <cassert>
-#include "../../../traits/algebra.hpp"
+#include "../../../traits/lazy_monoid.hpp"
 
 #ifndef CP_DS_QUERY_LAZY_SEGMENT_TREE
 #define CP_DS_QUERY_LAZY_SEGMENT_TREE
@@ -10,40 +10,40 @@ namespace ds {
 /**
  * @brief Cấu trúc dữ liệu Lazy Segment Tree (hỗ trợ cả Lazy Monoid struct lẫn truyền hàm rời).
  *
- * Cho phép cập nhật đoạn (Range Apply) và truy vấn đoạn (Range Query) với độ phức tạp O(log N).
+ * Cập nhật đoạn (`range_apply`) và truy vấn đoạn (`range_query`) trong `O(log N)`.
  *
- * @tparam Spec Kiểu Lazy Monoid (vd: `cp::ds::lazy_monoid::range_add_sum<long long>`)
- *               HOẶC kiểu dữ liệu nút `Info`.
- * @tparam fop   (Tùy chọn) Hàm gộp 2 nút con `op(a, b)` (nhận `Info` hoặc `const Info&`).
+ * @tparam Spec  Kiểu Lazy Monoid (vd: `cp::ds::lazy_monoid::range_add_sum<long long>`)
+ *               HOẶC kiểu dữ liệu nút `info`.
+ * @tparam fop   (Tùy chọn) Hàm gộp 2 nút con `op(a, b)` (nhận `info` hoặc `const info&`).
  * @tparam fe    (Tùy chọn) Hàm trả về nút đơn vị `e()`.
- * @tparam Tag   (Tùy chọn) Kiểu dữ liệu thẻ lười (Lazy Tag).
+ * @tparam Tag   (Tùy chọn) Kiểu dữ liệu thẻ lười `tag`.
  * @tparam fmap  (Tùy chọn) Hàm áp tag `f` lên nút `x`: `mapping(f, x)`.
  * @tparam fcomp (Tùy chọn) Hàm gộp tag mới `f` vào tag cũ `g`: `composition(f, g)` = `f(g(x))`.
  * @tparam fid   (Tùy chọn) Hàm trả về tag đơn vị `id()`.
  *
- * @note **Thứ tự gộp tag:** `composition(f, g)` tương đương toán học với `f(g(x))`,
- *       trong đó `f` là tag mới đến sau, `g` là tag cũ đang tồn tại trên nút.
+ * **Lưu ý thứ tự gộp tag:** `composition(f, g)` tương đương `f(g(x))`,
+ * trong đó `f` là tag mới đến sau, `g` là tag cũ đang tồn tại trên nút.
  *
- * @par Cách 1: Dùng preset Lazy Monoid
- * @code
- * using LM = cp::ds::lazy_monoid::range_add_sum<long long>;
- * std::vector<LM::value_type> a(n, {0, 1});
- * cp::ds::lazy_segment_tree<LM> seg(a);
+ * **Cách 1 — Dùng preset Lazy Monoid:**
+ * ```cpp
+ * using lm = cp::ds::lazy_monoid::range_add_sum<long long>;
+ * std::vector<lm::value_type> a(n, {0, 1});
+ * cp::ds::lazy_segment_tree<lm> seg(a);
  * seg.range_apply(1, 4, 5);
  * long long total = seg.range_query(1, 4).sum;
- * @endcode
+ * ```
  *
- * @par Cách 2: Tự định nghĩa struct + hàm (truyền `const&` để tránh copy)
- * @code
- * struct Info { long long sum; int len; };
- * struct Tag  { long long add; };
- * Info op(const Info& a, const Info& b) { return {a.sum + b.sum, a.len + b.len}; }
- * Info e() { return {0, 0}; }
- * Info mapping(const Tag& f, const Info& x) { return {x.sum + f.add * x.len, x.len}; }
- * Tag  composition(const Tag& f, const Tag& g) { return {f.add + g.add}; }
- * Tag  id() { return {0}; }
- * cp::ds::lazy_segment_tree<Info, op, e, Tag, mapping, composition, id> seg(a);
- * @endcode
+ * **Cách 2 — Tự định nghĩa struct + hàm (truyền `const&` để tránh copy):**
+ * ```cpp
+ * struct info { long long sum; int len; };
+ * struct tag  { long long add; };
+ * info op(const info& a, const info& b) { return {a.sum + b.sum, a.len + b.len}; }
+ * info e() { return {0, 0}; }
+ * info mapping(const tag& f, const info& x) { return {x.sum + f.add * x.len, x.len}; }
+ * tag  composition(const tag& f, const tag& g) { return {f.add + g.add}; }
+ * tag  id() { return {0}; }
+ * cp::ds::lazy_segment_tree<info, op, e, tag, mapping, composition, id> seg(a);
+ * ```
  */
 template <
     class Spec,

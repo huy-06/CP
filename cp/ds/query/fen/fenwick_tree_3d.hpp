@@ -1,7 +1,7 @@
 #include <vector>
 #include <cassert>
 #include <concepts>
-#include "fenwick_tree.hpp"
+#include "../../../traits/group.hpp"
 
 #ifndef CP_DS_QUERY_FENWICK_TREE_3D
 #define CP_DS_QUERY_FENWICK_TREE_3D
@@ -14,10 +14,16 @@ namespace ds {
  * - Hỗ trợ `add` và `prefix_query` với mọi **Monoid giao hoán**.
  * - Hỗ trợ `box_query`, `point_query`, `modify` khi có nghịch đảo `inv` (**Group**).
  *
- * @tparam Spec Kiểu phần tử `Tp` (tự hiểu thành `monoid::add<Tp>`), Monoid/Group struct, hoặc `Tp` kèm hàm rời.
- * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)`.
- * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
- * @tparam finv  (Tùy chọn) Hàm trả về phần tử nghịch đảo `inv(a)`.
+ * @tparam Spec Kiểu phần tử `Tp` (tự hiểu là `add_group<Tp>`), struct monoid/group, hoặc `info` kèm hàm rời.
+ * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)`.
+ * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ * @tparam finv (Tùy chọn) Hàm trả về phần tử nghịch đảo `inv(a)`.
+ *
+ * **Ví dụ:**
+ * ```cpp
+ * cp::ds::fenwick_tree_3d<long long> bit_sum(n, m, p);
+ * cp::ds::fenwick_tree_3d<cp::ds::monoid::bit_xor<int>> bit_xor(n, m, p); // tự include monoid.hpp
+ * ```
  */
 template <
     typename Spec,
@@ -27,7 +33,7 @@ template <
 >
 class fenwick_tree_3d {
 public:
-    using monoid_type = cp::internal::resolve_fenwick_monoid_t<Spec, fop, fe, finv>;
+    using monoid_type = cp::traits::resolve_group_t<Spec, fop, fe, finv>;
     using value_type = typename monoid_type::value_type;
 
     static_assert(cp::traits::commutative_monoid<monoid_type>,

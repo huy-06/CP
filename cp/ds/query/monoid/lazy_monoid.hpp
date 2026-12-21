@@ -9,10 +9,10 @@ namespace ds {
  *
  * Dùng cho các cấu trúc dữ liệu CÓ lazy như `lazy_segment_tree` và `lazy_implicit_treap`.
  *
- * @note Quy ước thứ tự gộp tag: `composition(f, g)` tương đương `f(g(x))`,
- *       trong đó `f` là tag MỚI áp sau, `g` là tag CŨ đang nằm sẵn trên nút.
+ * **Lưu ý:** Thứ tự gộp tag là `composition(f, g)` tương đương `f(g(x))`,
+ * trong đó `f` là tag MỚI áp sau, `g` là tag CŨ đang nằm sẵn trên nút.
  */
-namespace lazy_monoid {
+namespace monoid {
 
 /**
  * @brief Node lưu tổng đoạn kèm độ dài đoạn (dùng cho range_add/set/affine - range_sum).
@@ -51,14 +51,14 @@ struct affine_tag {
 /**
  * @brief Lazy Monoid: Cộng đoạn - Truy vấn tổng đoạn (Range Add - Range Sum).
  *
- * @par Ví dụ khởi tạo:
- * @code
- * using LM = cp::ds::lazy_monoid::range_add_sum<long long>;
- * std::vector<LM::value_type> a(n, {0, 1}); // mỗi lá ban đầu có sum = 0, len = 1
- * cp::ds::lazy_segment_tree<LM> seg(a);
+ * **Ví dụ:**
+ * ```cpp
+ * using lm = cp::ds::monoid::range_add_sum<long long>;
+ * std::vector<lm::value_type> a(n, {0, 1}); // mỗi lá ban đầu có sum = 0, len = 1
+ * cp::ds::lazy_segment_tree<lm> seg(a);
  * seg.range_apply(l, r, 5);
  * long long ans = seg.range_query(l, r).sum;
- * @endcode
+ * ```
  */
 template <typename Tp>
 struct range_add_sum {
@@ -89,7 +89,7 @@ struct range_add_sum {
 /**
  * @brief Lazy Monoid: Cộng đoạn - Truy vấn nhỏ nhất đoạn (Range Add - Range Min).
  *
- * @note Giữ nguyên `e()` (`+inf`) khi áp tag để tránh tràn số ở nút rỗng.
+ * **Lưu ý:** Giữ nguyên `e()` (`+inf`) khi áp tag để tránh tràn số ở nút rỗng.
  */
 template <typename Tp>
 struct range_add_min {
@@ -120,7 +120,7 @@ struct range_add_min {
 /**
  * @brief Lazy Monoid: Cộng đoạn - Truy vấn lớn nhất đoạn (Range Add - Range Max).
  *
- * @note Giữ nguyên `e()` (`-inf`) khi áp tag để tránh tràn số ở nút rỗng.
+ * **Lưu ý:** Giữ nguyên `e()` (`-inf`) khi áp tag để tránh tràn số ở nút rỗng.
  */
 template <typename Tp>
 struct range_add_max {
@@ -151,14 +151,14 @@ struct range_add_max {
 /**
  * @brief Lazy Monoid: Gán đoạn - Truy vấn tổng đoạn (Range Set - Range Sum).
  *
- * @par Ví dụ khởi tạo:
- * @code
- * using LM = cp::ds::lazy_monoid::range_set_sum<long long>;
- * std::vector<LM::value_type> a(n, {0, 1});
- * cp::ds::lazy_segment_tree<LM> seg(a);
+ * **Ví dụ:**
+ * ```cpp
+ * using lm = cp::ds::monoid::range_set_sum<long long>;
+ * std::vector<lm::value_type> a(n, {0, 1});
+ * cp::ds::lazy_segment_tree<lm> seg(a);
  * seg.range_apply(l, r, {7}); // gán đoạn [l, r) thành 7
  * long long ans = seg.range_query(l, r).sum;
- * @endcode
+ * ```
  */
 template <typename Tp>
 struct range_set_sum {
@@ -304,7 +304,7 @@ struct range_flip_sum {
     }
 };
 
-} // namespace lazy_monoid
+} // namespace monoid
 } // namespace ds
 } // namespace cp
 #endif

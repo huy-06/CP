@@ -3,7 +3,7 @@
 #include <random>
 #include <utility>
 #include <algorithm>
-#include "../../../traits/algebra.hpp"
+#include "../../../traits/monoid.hpp"
 
 #ifndef CP_DS_QUERY_IMPLICIT_TREAP
 #define CP_DS_QUERY_IMPLICIT_TREAP
@@ -13,26 +13,26 @@ namespace ds {
 /**
  * @brief Cấu trúc dữ liệu Implicit Treap (hỗ trợ cả Monoid struct lẫn truyền hàm rời).
  *
- * Cho phép Chèn, Xóa, Đảo ngược, Di chuyển đoạn và Truy vấn đoạn trong O(log N).
+ * Cho phép Chèn, Xóa, Đảo ngược, Di chuyển đoạn và Truy vấn đoạn trong `O(log N)`.
  * Sử dụng Node Pool (mảng liên tiếp) để tối ưu bộ nhớ và cache.
  *
- * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `Info`.
- * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — chấp nhận `(Info, Info)`,
- *               `(const Info&, const Info&)` hoặc lambda không capture (C++20).
- * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `info`.
+ * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)` — chấp nhận `(info, info)`,
+ *              `(const info&, const info&)` hoặc lambda không capture (C++20).
+ * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
  *
- * @par Cách 1: Dùng preset Monoid
- * @code
+ * **Cách 1 — Dùng preset Monoid:**
+ * ```cpp
  * cp::ds::implicit_treap<cp::ds::monoid::add<long long>> tr(n);
- * @endcode
+ * ```
  *
- * @par Cách 2: Tự định nghĩa `Info`, `op`, `e` (dùng `const Info&` để tránh copy)
- * @code
- * struct Info { long long sum; };
- * Info op(const Info& a, const Info& b) { return {a.sum + b.sum}; }
- * Info e() { return {0}; }
- * cp::ds::implicit_treap<Info, op, e> tr(n);
- * @endcode
+ * **Cách 2 — Tự định nghĩa `info`, `op`, `e` (dùng `const info&` để tránh copy):**
+ * ```cpp
+ * struct info { long long sum; };
+ * info op(const info& a, const info& b) { return {a.sum + b.sum}; }
+ * info e() { return {0}; }
+ * cp::ds::implicit_treap<info, op, e> tr(n);
+ * ```
  */
 template <
     class Spec,

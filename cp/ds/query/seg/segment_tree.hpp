@@ -1,6 +1,6 @@
 #include <vector>
 #include <cassert>
-#include "../../../traits/algebra.hpp"
+#include "../../../traits/monoid.hpp"
 
 #ifndef CP_DS_QUERY_SEGMENT_TREE
 #define CP_DS_QUERY_SEGMENT_TREE
@@ -10,24 +10,24 @@ namespace ds {
 /**
  * @brief Cấu trúc dữ liệu Segment Tree (hỗ trợ cả Monoid struct lẫn truyền hàm rời).
  *
- * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `Info`.
- * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — chấp nhận cả `(Info, Info)`,
- *               `(const Info&, const Info&)` hoặc lambda không capture (C++20).
- * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `info`.
+ * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)` — chấp nhận `(info, info)`,
+ *              `(const info&, const info&)` hoặc lambda không capture (C++20).
+ * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
  *
- * @par Cách 1: Dùng preset Monoid (nhanh, gọn)
- * @code
+ * **Cách 1 — Dùng preset Monoid:**
+ * ```cpp
  * cp::ds::segment_tree<cp::ds::monoid::add<long long>> seg_sum(n);
  * cp::ds::segment_tree<cp::ds::monoid::max<long long>> seg_max(n);
- * @endcode
+ * ```
  *
- * @par Cách 2: Tự định nghĩa `Info`, `op`, `e` (dùng `const Info&` để tránh copy)
- * @code
- * struct Info { long long sum; };
- * Info op(const Info& a, const Info& b) { return {a.sum + b.sum}; }
- * Info e() { return {0}; }
- * cp::ds::segment_tree<Info, op, e> seg(n);
- * @endcode
+ * **Cách 2 — Tự định nghĩa `info`, `op`, `e` (dùng `const info&` để tránh copy):**
+ * ```cpp
+ * struct info { long long sum; };
+ * info op(const info& a, const info& b) { return {a.sum + b.sum}; }
+ * info e() { return {0}; }
+ * cp::ds::segment_tree<info, op, e> seg(n);
+ * ```
  */
 template <
     class Spec,

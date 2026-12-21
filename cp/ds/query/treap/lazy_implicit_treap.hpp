@@ -3,7 +3,7 @@
 #include <random>
 #include <utility>
 #include <algorithm>
-#include "../../../traits/algebra.hpp"
+#include "../../../traits/lazy_monoid.hpp"
 
 #ifndef CP_DS_QUERY_LAZY_IMPLICIT_TREAP
 #define CP_DS_QUERY_LAZY_IMPLICIT_TREAP
@@ -14,34 +14,36 @@ namespace ds {
  * @brief Cấu trúc dữ liệu Implicit Treap Lazy Propagation
  *        (hỗ trợ cả Lazy Monoid struct lẫn truyền hàm rời).
  *
- * Cho phép Chèn, Xóa, Đảo ngược, Di chuyển đoạn, Cập nhật đoạn và Truy vấn đoạn trong O(log N).
+ * Cho phép Chèn, Xóa, Đảo ngược, Di chuyển đoạn, Cập nhật đoạn và Truy vấn đoạn trong `O(log N)`.
  * Sử dụng Node Pool (mảng liên tiếp) để tối ưu bộ nhớ và cache.
  *
- * @tparam Spec Kiểu Lazy Monoid (vd: `cp::ds::lazy_monoid::range_add_sum<long long>`)
- *               HOẶC kiểu dữ liệu nút `Info`.
- * @tparam fop   (Tùy chọn) Hàm gộp 2 nút con `op(a, b)` (nhận `Info` hoặc `const Info&`).
+ * @tparam Spec  Kiểu Lazy Monoid (vd: `cp::ds::lazy_monoid::range_add_sum<long long>`)
+ *               HOẶC kiểu dữ liệu nút `info`.
+ * @tparam fop   (Tùy chọn) Hàm gộp 2 nút con `op(a, b)` (nhận `info` hoặc `const info&`).
  * @tparam fe    (Tùy chọn) Hàm trả về nút đơn vị `e()`.
- * @tparam Tag   (Tùy chọn) Kiểu dữ liệu thẻ lười (Lazy Tag).
+ * @tparam Tag   (Tùy chọn) Kiểu dữ liệu thẻ lười `tag`.
  * @tparam fmap  (Tùy chọn) Hàm áp tag `f` lên nút `x`: `mapping(f, x)`.
  * @tparam fcomp (Tùy chọn) Hàm gộp tag mới `f` vào tag cũ `g`: `composition(f, g)` = `f(g(x))`.
  * @tparam fid   (Tùy chọn) Hàm trả về tag đơn vị `id()`.
  *
- * @note **Thứ tự gộp tag:** `composition(f, g)` tương đương `f(g(x))`,
- *       trong đó `f` là tag mới đến sau, `g` là tag cũ đang nằm trên nút.
+ * **Lưu ý thứ tự gộp tag:** `composition(f, g)` tương đương `f(g(x))`,
+ * trong đó `f` là tag mới đến sau, `g` là tag cũ đang nằm trên nút.
  *
- * @par Cách 1: Dùng preset Lazy Monoid
- * @code
- * using LM = cp::ds::lazy_monoid::range_add_sum<long long>;
- * std::vector<LM::value_type> a(n, {0, 1});
- * cp::ds::lazy_implicit_treap<LM> tr(a);
+ * **Cách 1 — Dùng preset Lazy Monoid:**
+ * ```cpp
+ * using lm = cp::ds::lazy_monoid::range_add_sum<long long>;
+ * std::vector<lm::value_type> a(n, {0, 1});
+ * cp::ds::lazy_implicit_treap<lm> tr(a);
  * tr.range_apply(l, r, 5);
  * long long ans = tr.range_query(l, r).sum;
- * @endcode
+ * ```
  *
- * @par Cách 2: Tự định nghĩa struct + hàm (dùng `const&` để tránh copy)
- * @code
- * cp::ds::lazy_implicit_treap<Info, op, e, Tag, mapping, composition, id> tr(a);
- * @endcode
+ * **Cách 2 — Tự định nghĩa struct + hàm (dùng `const&` để tránh copy):**
+ * ```cpp
+ * struct info { long long sum; int len; };
+ * struct tag  { long long add; };
+ * cp::ds::lazy_implicit_treap<info, op, e, tag, mapping, composition, id> tr(a);
+ * ```
  */
 template <
     class Spec,

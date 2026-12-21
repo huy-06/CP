@@ -1,65 +1,38 @@
 #include <vector>
 #include <cassert>
-#include <type_traits>
-#include "../../../traits/algebra.hpp"
-#include "../monoid/monoid.hpp"
+#include "../../../traits/group.hpp"
 
 #ifndef CP_DS_QUERY_FENWICK_TREE
 #define CP_DS_QUERY_FENWICK_TREE
 namespace cp {
-namespace internal {
-
-template <typename Spec, auto fop, auto fe, auto finv, bool only_first =
-    cp::traits::is_null_fn_v<decltype(fop)> &&
-    cp::traits::is_null_fn_v<decltype(fe)> &&
-    cp::traits::is_null_fn_v<decltype(finv)>>
-struct resolve_fenwick_monoid;
-
-// Nhánh chỉ truyền 1 tham số: nếu là Monoid thì dùng luôn, không thì tự hiểu là monoid::add<Spec>.
-template <typename Spec, auto fop, auto fe, auto finv>
-struct resolve_fenwick_monoid<Spec, fop, fe, finv, true> {
-    using type = std::conditional_t<
-        cp::traits::monoid<Spec>,
-        Spec,
-        cp::ds::monoid::add<Spec>
-    >;
-};
-
-// Nhánh truyền hàm rời (Tp, op, e[, inv]): chuyển cho resolve_monoid_t kiểm tra.
-template <typename Spec, auto fop, auto fe, auto finv>
-struct resolve_fenwick_monoid<Spec, fop, fe, finv, false> {
-    using type = cp::traits::resolve_monoid_t<Spec, fop, fe, finv>;
-};
-
-template <typename Spec, auto fop, auto fe, auto finv>
-using resolve_fenwick_monoid_t = typename resolve_fenwick_monoid<Spec, fop, fe, finv>::type;
-
-} // namespace internal
-
 namespace ds {
 
 /**
  * @brief Cấu trúc dữ liệu Fenwick Tree (Binary Indexed Tree) tổng quát theo Monoid / Group.
  *
- * Ràng buộc đại số:
+ * **Ràng buộc đại số:**
  * - Bắt buộc là **Monoid giao hoán** (`commutative_monoid`) cho `add` và `prefix_query`.
- * - Để gọi `range_query(l, r)`, `point_query(p)`, `modify(p, val)` thì bắt buộc phải là
- *   **Group** (có hàm nghịch đảo `inv(a)`).
+ * - Để gọi `range_query(l, r)`, `point_query(p)`, `modify(p, val)` bắt buộc có `inv(a)` (**Group**).
  * - Để gọi `min_left(k)`, `max_right(k)` thì `value_type` cần hỗ trợ `<` và `<=` (và tính đơn điệu).
  *
- * @tparam Spec Kiểu phần tử `Tp` (tự hiểu thành `monoid::add<Tp>`), HOẶC kiểu Monoid/Group
- *               (vd: `monoid::bit_xor<int>`, `monoid::max<long long>`), HOẶC kiểu `Tp` khi truyền hàm rời.
- * @tparam fop   (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `Tp`, `const Tp&`, hoặc lambda không capture.
- * @tparam fe    (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
- * @tparam finv  (Tùy chọn) Hàm trả về phần tử nghịch đảo `inv(a)`.
+ * @tparam Spec Kiểu phần tử `Tp` (tự hiểu là `add_group<Tp>`), HOẶC struct monoid/group,
+ *              HOẶC kiểu `info` khi truyền hàm rời.
+ * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `info`, `const info&`, hoặc lambda không capture.
+ * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
+ * @tparam finv (Tùy chọn) Hàm trả về phần tử nghịch đảo `inv(a)`.
  *
- * @par Ví dụ sử dụng:
- * @code
- * cp::ds::fenwick_tree<long long> bit_sum(n);                    // tự dùng monoid::add<long long>
- * cp::ds::fenwick_tree<cp::ds::monoid::bit_xor<int>> bit_xor(n); // XOR có sẵn inv
- * cp::ds::fenwick_tree<Info, op, e, inv> bit_group(n);           // custom Group
- * cp::ds::fenwick_tree<Info, op, e> bit_pref(n);                 // custom Monoid (chỉ add / prefix_query)
- * @endcode
+ * **Ví dụ:**
+ * ```cpp
+ * cp::ds::fenwick_tree<long long> bit_sum(n);                    // tự dùng phép cộng
+ * cp::ds::fenwick_tree<cp::ds::monoid::bit_xor<int>> bit_xor(n); // tự include monoid.hpp
+ *
+ * struct info { long long sum; };
+ * info op(const info& a, const info& b) { return {a.sum + b.sum}; }
+ * info e() { return {0}; }
+ * info inv(const info& a) { return {-a.sum}; }
+ * cp::ds::fenwick_tree<info, op, e, inv> bit_group(n);           // custom group
+ * cp::ds::fenwick_tree<info, op, e> bit_pref(n);                 // chỉ add / prefix_query
+ * ```
  */
 template <
     typename Spec,
@@ -69,7 +42,7 @@ template <
 >
 class fenwick_tree {
 public:
-    using monoid_type = cp::internal::resolve_fenwick_monoid_t<Spec, fop, fe, finv>;
+    using monoid_type = cp::traits::resolve_group_t<Spec, fop, fe, finv>;
     using value_type = typename monoid_type::value_type;
 
     static_assert(cp::traits::commutative_monoid<monoid_type>,
