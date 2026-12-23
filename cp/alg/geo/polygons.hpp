@@ -9,11 +9,12 @@ namespace alg {
 namespace geo {
 
 /**
- * @brief Tính diện tích có dấu của đa giác bằng công thức Shoelace (Định lý Green).
+ * @brief Tính 2 lần diện tích có dấu của đa giác bằng công thức Shoelace.
+ * Giữ nguyên kiểu trả về của phép tích có hướng (tránh sai số số thực khi Tp là số nguyên).
  * Dương nếu các đỉnh xếp ngược chiều kim đồng hồ (CCW), âm nếu cùng chiều kim đồng hồ (CW).
  */
 template <class Tp>
-auto signed_area(const ds::polygon<Tp>& poly) {
+auto signed_double_area(const ds::polygon<Tp>& poly) {
     int n = static_cast<int>(poly.size());
     if (n < 3) return Tp(0);
     Tp sum(0);
@@ -21,7 +22,24 @@ auto signed_area(const ds::polygon<Tp>& poly) {
         int j = (i + 1 == n ? 0 : i + 1);
         sum += cross(poly[i].to_vector(), poly[j].to_vector());
     }
-    return sum / Tp(2);
+    return sum;
+}
+
+/**
+ * @brief Tính 2 lần diện tích không dấu của đa giác: |signed_double_area(poly)|.
+ */
+template <class Tp>
+auto double_area(const ds::polygon<Tp>& poly) {
+    return math::abs(signed_double_area(poly));
+}
+
+/**
+ * @brief Tính diện tích có dấu của đa giác bằng công thức Shoelace (Định lý Green).
+ * Dương nếu các đỉnh xếp ngược chiều kim đồng hồ (CCW), âm nếu cùng chiều kim đồng hồ (CW).
+ */
+template <class Tp>
+auto signed_area(const ds::polygon<Tp>& poly) {
+    return signed_double_area(poly) / Tp(2);
 }
 
 /**
@@ -105,8 +123,8 @@ int is_inside(const ds::point<Tp>& p, const ds::polygon<Tp>& poly) {
         }
 
         int k = orient(p1, p2, p);
-        int d1 = sgn(p1.y - p.y);
-        int d2 = sgn(p2.y - p.y);
+        int d1 = math::sign(p1.y - p.y);
+        int d2 = math::sign(p2.y - p.y);
 
         if (k > 0 && d1 <= 0 && d2 > 0) wn++;
         if (k < 0 && d2 <= 0 && d1 > 0) wn--;

@@ -25,6 +25,7 @@ ds::polygon<Tp> convex_hull(std::vector<ds::point<Tp>> pts, bool include_colline
 
     std::sort(pts.begin(), pts.end());
     pts.erase(std::unique(pts.begin(), pts.end()), pts.end());
+
     n = static_cast<int>(pts.size());
     if (n <= 2) return pts;
 
@@ -38,7 +39,7 @@ ds::polygon<Tp> convex_hull(std::vector<ds::point<Tp>> pts, bool include_colline
 
     // Nửa bao lồi dưới (Lower hull)
     for (int i = 0; i < n; ++i) {
-        while (hull.size() >= 2 && is_clockwise(hull[hull.size() - 2], hull.back(), pts[i])) {
+        while ((int) hull.size() >= 2 && is_clockwise(hull[hull.size() - 2], hull.back(), pts[i])) {
             hull.pop_back();
         }
         hull.push_back(pts[i]);
@@ -47,7 +48,7 @@ ds::polygon<Tp> convex_hull(std::vector<ds::point<Tp>> pts, bool include_colline
     // Nửa bao lồi trên (Upper hull)
     int lower_size = static_cast<int>(hull.size());
     for (int i = n - 2; i >= 0; --i) {
-        while (hull.size() > lower_size && is_clockwise(hull[hull.size() - 2], hull.back(), pts[i])) {
+        while ((int) hull.size() > lower_size && is_clockwise(hull[hull.size() - 2], hull.back(), pts[i])) {
             hull.pop_back();
         }
         hull.push_back(pts[i]);

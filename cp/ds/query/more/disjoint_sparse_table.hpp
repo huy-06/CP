@@ -16,7 +16,7 @@ namespace ds {
  * phù hợp với: cộng, nhân, xor, min, max, gcd, nhân ma trận...
  * KHÔNG hỗ trợ cập nhật (Static range queries).
  *
- * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::mul<long long>`) HOẶC kiểu phần tử `info`.
+ * @tparam Info Kiểu Monoid (vd: `cp::ds::monoid::mul<long long>`) HOẶC kiểu phần tử `info`.
  * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `info`, `const info&`, hoặc lambda không capture.
  * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
  *
@@ -31,13 +31,13 @@ namespace ds {
  * ```
  */
 template <
-    class Spec,
+    class Info,
     auto fop = nullptr,
     auto fe = nullptr
 >
 class disjoint_sparse_table {
 public:
-    using monoid_type = cp::traits::resolve_monoid_t<Spec, fop, fe>;
+    using monoid_type = cp::traits::resolve_monoid_t<Info, fop, fe>;
     using value_type = typename monoid_type::value_type;
 
     static constexpr value_type op(const value_type& a, const value_type& b) {

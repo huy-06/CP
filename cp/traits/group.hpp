@@ -101,26 +101,26 @@ struct direct_group {
 
 namespace internal {
 
-template <typename Spec, auto fop, auto fe, auto finv,
-          bool only_spec =
+template <typename Info, auto fop, auto fe, auto finv,
+          bool only_info =
               cp::traits::is_null_fn_v<decltype(fop)> &&
               cp::traits::is_null_fn_v<decltype(fe)> &&
               cp::traits::is_null_fn_v<decltype(finv)>>
 struct resolve_group_impl;
 
-// Chỉ truyền 1 tham số: nếu là monoid thì dùng luôn, không thì mặc định là add_group<Spec>.
-template <typename Spec, auto fop, auto fe, auto finv>
-struct resolve_group_impl<Spec, fop, fe, finv, true> {
+// Chỉ truyền 1 tham số: nếu là monoid thì dùng luôn, không thì mặc định là add_group<Info>.
+template <typename Info, auto fop, auto fe, auto finv>
+struct resolve_group_impl<Info, fop, fe, finv, true> {
     using type = std::conditional_t<
-        cp::traits::monoid<Spec>,
-        Spec,
-        cp::traits::add_group<Spec>
+        cp::traits::monoid<Info>,
+        Info,
+        cp::traits::add_group<Info>
     >;
 };
 
 // Truyền hàm rời (info, op, e[, inv]).
-template <typename Spec, auto fop, auto fe, auto finv>
-struct resolve_group_impl<Spec, fop, fe, finv, false> {
+template <typename Info, auto fop, auto fe, auto finv>
+struct resolve_group_impl<Info, fop, fe, finv, false> {
     static constexpr bool has_op = !cp::traits::is_null_fn_v<decltype(fop)>;
     static constexpr bool has_e = !cp::traits::is_null_fn_v<decltype(fe)>;
     static constexpr bool has_inv = !cp::traits::is_null_fn_v<decltype(finv)>;
@@ -130,7 +130,7 @@ struct resolve_group_impl<Spec, fop, fe, finv, false> {
     static_assert(!has_inv || has_op,
                   "Cannot provide inv without op and e.");
 
-    using type = cp::traits::direct_group<Spec, fop, fe, finv>;
+    using type = cp::traits::direct_group<Info, fop, fe, finv>;
 
     static_assert(cp::traits::monoid<type>,
                   "Template argument must be a valid monoid/group struct or (info, op, e[, inv]).");
@@ -148,9 +148,9 @@ namespace traits {
  * - Struct monoid/group (vd: `fenwick_tree<cp::ds::monoid::bit_xor<int>>`).
  * - Hàm rời `(info, op, e[, inv])` (vd: `fenwick_tree<info, op, e, inv>`).
  */
-template <typename Spec, auto fop = nullptr, auto fe = nullptr, auto finv = nullptr>
+template <typename Info, auto fop = nullptr, auto fe = nullptr, auto finv = nullptr>
 using resolve_group_t =
-    typename cp::internal::resolve_group_impl<Spec, fop, fe, finv>::type;
+    typename cp::internal::resolve_group_impl<Info, fop, fe, finv>::type;
 
 } // namespace traits
 } // namespace cp

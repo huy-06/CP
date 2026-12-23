@@ -74,7 +74,7 @@ struct direct_lazy_monoid {
 namespace internal {
 
 template <
-    typename Spec,
+    typename Info,
     auto fop, auto fe,
     typename Tag,
     auto fmap, auto fcomp, auto fid
@@ -101,8 +101,8 @@ struct resolve_lazy_monoid_impl {
 
     using type = std::conditional_t<
         all_given,
-        cp::traits::direct_lazy_monoid<Spec, fop, fe, Tag, fmap, fcomp, fid>,
-        Spec
+        cp::traits::direct_lazy_monoid<Info, fop, fe, Tag, fmap, fcomp, fid>,
+        Info
     >;
 
     static_assert(cp::traits::lazy_monoid<type>,
@@ -115,13 +115,13 @@ namespace traits {
 
 /// @brief Chọn kiểu Lazy Monoid cuối cùng từ cả 2 cách truyền (struct hoặc 7 tham số rời).
 template <
-    typename Spec,
+    typename Info,
     auto fop = nullptr, auto fe = nullptr,
     typename Tag = void,
     auto fmap = nullptr, auto fcomp = nullptr, auto fid = nullptr
 >
 using resolve_lazy_monoid_t =
-    typename cp::internal::resolve_lazy_monoid_impl<Spec, fop, fe, Tag, fmap, fcomp, fid>::type;
+    typename cp::internal::resolve_lazy_monoid_impl<Info, fop, fe, Tag, fmap, fcomp, fid>::type;
 
 } // namespace traits
 } // namespace cp

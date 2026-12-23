@@ -14,7 +14,7 @@ namespace ds {
  * - Hỗ trợ `add` và `prefix_query` với mọi **Monoid giao hoán**.
  * - Hỗ trợ `rect_query`, `point_query`, `modify` khi có nghịch đảo `inv` (**Group**).
  *
- * @tparam Spec Kiểu phần tử `Tp` (tự hiểu là `add_group<Tp>`), struct monoid/group, hoặc `info` kèm hàm rời.
+ * @tparam Info Kiểu phần tử `Tp` (tự hiểu là `add_group<Tp>`), struct monoid/group, hoặc `info` kèm hàm rời.
  * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)`.
  * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
  * @tparam finv (Tùy chọn) Hàm trả về phần tử nghịch đảo `inv(a)`.
@@ -26,14 +26,14 @@ namespace ds {
  * ```
  */
 template <
-    typename Spec,
+    typename Info,
     auto fop = nullptr,
     auto fe = nullptr,
     auto finv = nullptr
 >
 class fenwick_tree_2d {
 public:
-    using monoid_type = cp::traits::resolve_group_t<Spec, fop, fe, finv>;
+    using monoid_type = cp::traits::resolve_group_t<Info, fop, fe, finv>;
     using value_type = typename monoid_type::value_type;
 
     static_assert(cp::traits::commutative_monoid<monoid_type>,

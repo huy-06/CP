@@ -92,7 +92,7 @@ struct direct_monoid {
 
 namespace internal {
 
-template <typename Spec, auto fop, auto fe>
+template <typename Info, auto fop, auto fe>
 struct resolve_monoid_impl {
     static constexpr bool has_op = !cp::traits::is_null_fn_v<decltype(fop)>;
     static constexpr bool has_e = !cp::traits::is_null_fn_v<decltype(fe)>;
@@ -102,8 +102,8 @@ struct resolve_monoid_impl {
 
     using type = std::conditional_t<
         has_op,
-        cp::traits::direct_monoid<Spec, fop, fe>,
-        Spec
+        cp::traits::direct_monoid<Info, fop, fe>,
+        Info
     >;
 
     static_assert(cp::traits::monoid<type>,
@@ -115,8 +115,8 @@ struct resolve_monoid_impl {
 namespace traits {
 
 /// @brief Chọn kiểu Monoid cuối cùng từ cả 2 cách truyền (struct hoặc hàm rời).
-template <typename Spec, auto fop = nullptr, auto fe = nullptr>
-using resolve_monoid_t = typename cp::internal::resolve_monoid_impl<Spec, fop, fe>::type;
+template <typename Info, auto fop = nullptr, auto fe = nullptr>
+using resolve_monoid_t = typename cp::internal::resolve_monoid_impl<Info, fop, fe>::type;
 
 } // namespace traits
 } // namespace cp

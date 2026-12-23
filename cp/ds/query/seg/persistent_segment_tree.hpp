@@ -11,7 +11,7 @@ namespace ds {
 /**
  * @brief Cấu trúc dữ liệu Persistent Segment Tree (hỗ trợ cả Monoid struct lẫn truyền hàm rời).
  *
- * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `info`.
+ * @tparam Info Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `info`.
  * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `info`, `const info&`, hoặc lambda không capture.
  * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
  *
@@ -26,13 +26,13 @@ namespace ds {
  * ```
  */
 template <
-    class Spec,
+    class Info,
     auto fop = nullptr,
     auto fe = nullptr
 >
 class persistent_segment_tree {
 public:
-    using monoid_type = cp::traits::resolve_monoid_t<Spec, fop, fe>;
+    using monoid_type = cp::traits::resolve_monoid_t<Info, fop, fe>;
     using value_type = typename monoid_type::value_type;
 
     static constexpr value_type op(const value_type& a, const value_type& b) {

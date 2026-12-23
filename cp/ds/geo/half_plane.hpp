@@ -50,7 +50,7 @@ public:
      * @return > 0 nếu q nằm hẳn bên trái, 0 nếu nằm trên đường biên, < 0 nếu nằm bên phải.
      */
     constexpr int side(const point<value_type>& q) const {
-        return alg::geo::sgn(v.cross(q - p));
+        return alg::math::sign(v.cross(q - p));
     }
 
     /**

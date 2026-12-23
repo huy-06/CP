@@ -1,5 +1,6 @@
-#include <string>
 #include <algorithm>
+#include <cctype>
+#include <string>
 
 #ifndef CP_ALG_MATH_ARITH_INT128_IO
 #define CP_ALG_MATH_ARITH_INT128_IO
@@ -7,20 +8,22 @@ namespace cp {
 namespace alg {
 namespace math {
 
-__int128 stoi128(const std::string& str) {
+inline __int128 stoi128(const std::string& str) {
     size_t pos = 0;
-    while (pos < str.size() && std::isspace(str[pos])) 
+    while (pos < str.size() && std::isspace(static_cast<unsigned char>(str[pos]))) {
         ++pos;
+    }
 
     bool negative = false;
     if (pos < str.size() && (str[pos] == '-' || str[pos] == '+')) {
-        if (str[pos] == '-') 
+        if (str[pos] == '-') {
             negative = true;
+        }
         ++pos;
     }
 
     __int128 value = 0;
-    while (pos < str.size() && std::isdigit(str[pos])) {
+    while (pos < str.size() && std::isdigit(static_cast<unsigned char>(str[pos]))) {
         value = value * 10 + (str[pos] - '0');
         ++pos;
     }
@@ -28,29 +31,37 @@ __int128 stoi128(const std::string& str) {
     return negative ? -value : value;
 }
 
-std::string to_string(__int128 value) {
-    if (value == 0) return "0";
-
-    bool negative = false;
-    if (value < 0) {
-        negative = true;
-        value = -value;
+inline std::string to_string(unsigned __int128 value) {
+    if (value == 0) {
+        return "0";
     }
 
     std::string str;
     while (value > 0) {
-        int digit = static_cast<int>(value % 10);
-        str.push_back('0' + digit);
+        str.push_back(static_cast<char>('0' + static_cast<int>(value % 10)));
         value /= 10;
     }
 
-    if (negative) {
-        str.push_back('-');
-    }
-    
     std::reverse(str.begin(), str.end());
     return str;
-}    
+}
+
+inline std::string to_string(__int128 value) {
+    if (value == 0) {
+        return "0";
+    }
+
+    bool negative = (value < 0);
+    unsigned __int128 u = negative
+        ? static_cast<unsigned __int128>(0) - static_cast<unsigned __int128>(value)
+        : static_cast<unsigned __int128>(value);
+
+    std::string str = to_string(u);
+    if (negative) {
+        str.insert(str.begin(), '-');
+    }
+    return str;
+}
 
 } // namespace math
 } // namespace alg

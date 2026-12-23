@@ -15,7 +15,7 @@ namespace ds {
  * - Để gọi `range_query(l, r)`, `point_query(p)`, `modify(p, val)` bắt buộc có `inv(a)` (**Group**).
  * - Để gọi `min_left(k)`, `max_right(k)` thì `value_type` cần hỗ trợ `<` và `<=` (và tính đơn điệu).
  *
- * @tparam Spec Kiểu phần tử `Tp` (tự hiểu là `add_group<Tp>`), HOẶC struct monoid/group,
+ * @tparam Info Kiểu phần tử `Tp` (tự hiểu là `add_group<Tp>`), HOẶC struct monoid/group,
  *              HOẶC kiểu `info` khi truyền hàm rời.
  * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)` — nhận `info`, `const info&`, hoặc lambda không capture.
  * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
@@ -35,14 +35,14 @@ namespace ds {
  * ```
  */
 template <
-    typename Spec,
+    typename Info,
     auto fop = nullptr,
     auto fe = nullptr,
     auto finv = nullptr
 >
 class fenwick_tree {
 public:
-    using monoid_type = cp::traits::resolve_group_t<Spec, fop, fe, finv>;
+    using monoid_type = cp::traits::resolve_group_t<Info, fop, fe, finv>;
     using value_type = typename monoid_type::value_type;
 
     static_assert(cp::traits::commutative_monoid<monoid_type>,

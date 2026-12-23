@@ -16,7 +16,7 @@ namespace ds {
  * Cho phép Chèn, Xóa, Đảo ngược, Di chuyển đoạn và Truy vấn đoạn trong `O(log N)`.
  * Sử dụng Node Pool (mảng liên tiếp) để tối ưu bộ nhớ và cache.
  *
- * @tparam Spec Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `info`.
+ * @tparam Info Kiểu Monoid (vd: `cp::ds::monoid::add<long long>`) HOẶC kiểu phần tử `info`.
  * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)` — chấp nhận `(info, info)`,
  *              `(const info&, const info&)` hoặc lambda không capture (C++20).
  * @tparam fe   (Tùy chọn) Hàm trả về phần tử đơn vị `e()`.
@@ -35,13 +35,13 @@ namespace ds {
  * ```
  */
 template <
-    class Spec,
+    class Info,
     auto fop = nullptr,
     auto fe = nullptr
 >
 class implicit_treap {
 public:
-    using monoid_type = cp::traits::resolve_monoid_t<Spec, fop, fe>;
+    using monoid_type = cp::traits::resolve_monoid_t<Info, fop, fe>;
     using value_type = typename monoid_type::value_type;
 
     static constexpr value_type op(const value_type& a, const value_type& b) {

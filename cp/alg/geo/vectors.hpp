@@ -42,7 +42,7 @@ constexpr Tp cross(const ds::point<Tp>& a, const ds::point<Tp>& b, const ds::poi
  */
 template <class Tp>
 constexpr int orient(const ds::point<Tp>& a, const ds::point<Tp>& b, const ds::point<Tp>& c) {
-    return sgn(cross(a, b, c));
+    return math::sign(cross(a, b, c));
 }
 
 /**

@@ -12,7 +12,7 @@ namespace ds {
  *
  * Cập nhật đoạn (`range_apply`) và truy vấn đoạn (`range_query`) trong `O(log N)`.
  *
- * @tparam Spec  Kiểu Lazy Monoid (vd: `cp::ds::lazy_monoid::range_add_sum<long long>`)
+ * @tparam Info  Kiểu Lazy Monoid (vd: `cp::ds::lazy_monoid::range_add_sum<long long>`)
  *               HOẶC kiểu dữ liệu nút `info`.
  * @tparam fop   (Tùy chọn) Hàm gộp 2 nút con `op(a, b)` (nhận `info` hoặc `const info&`).
  * @tparam fe    (Tùy chọn) Hàm trả về nút đơn vị `e()`.
@@ -46,7 +46,7 @@ namespace ds {
  * ```
  */
 template <
-    class Spec,
+    class Info,
     auto fop = nullptr,
     auto fe = nullptr,
     class Tag = void,
@@ -56,7 +56,7 @@ template <
 >
 class lazy_segment_tree {
 public:
-    using lazy_monoid_type = cp::traits::resolve_lazy_monoid_t<Spec, fop, fe, Tag, fmap, fcomp, fid>;
+    using lazy_monoid_type = cp::traits::resolve_lazy_monoid_t<Info, fop, fe, Tag, fmap, fcomp, fid>;
     using value_type = typename lazy_monoid_type::value_type;
     using lazy_type = typename lazy_monoid_type::lazy_type;
 

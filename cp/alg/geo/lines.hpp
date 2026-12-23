@@ -23,7 +23,7 @@ constexpr bool is_on(const ds::point<Tp>& p, const ds::line<Tp>& l) {
  */
 template <class Tp>
 constexpr int side(const ds::point<Tp>& p, const ds::line<Tp>& l) {
-    return sgn(cross(l.v, p - l.p));
+    return math::sign(cross(l.v, p - l.p));
 }
 
 /**
