@@ -87,12 +87,32 @@ public:
     }
 
     // O(log(n) * log(m))
-    void modify(int x, int y, const value_type& val) {
+    void set(int x, int y, const value_type& val) {
         assert(0 <= x && x < n && 0 <= y && y < m);
         x += size_n;
         y += size_m;
 
         tree[id(x, y)] = val;
+        for (int j = y >> 1; j > 0; j >>= 1) {
+            pull_y(x, j);
+        }
+
+        for (int i = x >> 1; i > 0; i >>= 1) {
+            pull_x(i, y);
+
+            for (int j = y >> 1; j > 0; j >>= 1) {
+                pull_y(i, j); 
+            }
+        }
+    }
+
+    // O(log(n) * log(m)) — kết hợp thêm val vào ô (x, y): a[x][y] = op(a[x][y], val)
+    void add(int x, int y, const value_type& val) {
+        assert(0 <= x && x < n && 0 <= y && y < m);
+        x += size_n;
+        y += size_m;
+
+        tree[id(x, y)] = op(tree[id(x, y)], val);
         for (int j = y >> 1; j > 0; j >>= 1) {
             pull_y(x, j);
         }
@@ -135,6 +155,7 @@ public:
     }
 
     value_type all_query() const {
+        if (n == 0 || m == 0) return e();
         return tree[id(1, 1)];
     }
 

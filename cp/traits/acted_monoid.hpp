@@ -1,12 +1,12 @@
 #include "monoid.hpp"
 
-#ifndef CP_TRAITS_LAZY_MONOID
-#define CP_TRAITS_LAZY_MONOID
+#ifndef CP_TRAITS_ACTED_MONOID
+#define CP_TRAITS_ACTED_MONOID
 namespace cp {
 namespace traits {
 
 /**
- * @brief Concept kiểm tra kiểu `A` có thỏa mãn **Lazy Monoid** (Monoid kèm tác động lười) hay không.
+ * @brief Concept kiểm tra kiểu `A` có thỏa mãn **Acted Monoid** (Monoid kèm tác động lười) hay không.
  *
  * Dùng cho `lazy_segment_tree` và `lazy_implicit_treap`.
  * Cần thỏa `monoid<A>` và bổ sung:
@@ -31,9 +31,9 @@ namespace traits {
  * ```
  */
 template <typename A>
-concept lazy_monoid = monoid<A> && requires(const typename A::lazy_type& f,
-                                            const typename A::lazy_type& g,
-                                            const typename A::value_type& x) {
+concept acted_monoid = monoid<A> && requires(const typename A::lazy_type& f,
+                                             const typename A::lazy_type& g,
+                                             const typename A::value_type& x) {
     typename A::lazy_type;
     { A::mapping(f, x) } -> std::convertible_to<typename A::value_type>;
     { A::composition(f, g) } -> std::convertible_to<typename A::lazy_type>;
@@ -41,10 +41,10 @@ concept lazy_monoid = monoid<A> && requires(const typename A::lazy_type& f,
 };
 
 /**
- * @brief Wrapper biến bộ `(Info, fop, fe, Tag, fmap, fcomp, fid)` thành struct Lazy Monoid.
+ * @brief Wrapper biến bộ `(Info, fop, fe, Tag, fmap, fcomp, fid)` thành struct Acted Monoid.
  */
 template <typename Info, auto fop, auto fe, typename Tag, auto fmap, auto fcomp, auto fid>
-struct direct_lazy_monoid {
+struct direct_acted_monoid {
     using value_type = Info;
     using lazy_type = Tag;
 
@@ -79,7 +79,7 @@ template <
     typename Tag,
     auto fmap, auto fcomp, auto fid
 >
-struct resolve_lazy_monoid_impl {
+struct resolve_acted_monoid_impl {
     static constexpr bool none_given =
         cp::traits::is_null_fn_v<decltype(fop)> &&
         cp::traits::is_null_fn_v<decltype(fe)> &&
@@ -97,31 +97,31 @@ struct resolve_lazy_monoid_impl {
         !cp::traits::is_null_fn_v<decltype(fid)>;
 
     static_assert(none_given || all_given,
-                  "Must pass either a single lazy_monoid struct or all 7 args (info, op, e, tag, mapping, composition, id).");
+                  "Must pass either a single acted_monoid struct or all 7 args (info, op, e, tag, mapping, composition, id).");
 
     using type = std::conditional_t<
         all_given,
-        cp::traits::direct_lazy_monoid<Info, fop, fe, Tag, fmap, fcomp, fid>,
+        cp::traits::direct_acted_monoid<Info, fop, fe, Tag, fmap, fcomp, fid>,
         Info
     >;
 
-    static_assert(cp::traits::lazy_monoid<type>,
-                  "Template argument must be a valid lazy_monoid struct or (info, op, e, tag, mapping, composition, id).");
+    static_assert(cp::traits::acted_monoid<type>,
+                  "Template argument must be a valid acted_monoid struct or (info, op, e, tag, mapping, composition, id).");
 };
 
 } // namespace internal
 
 namespace traits {
 
-/// @brief Chọn kiểu Lazy Monoid cuối cùng từ cả 2 cách truyền (struct hoặc 7 tham số rời).
+/// @brief Chọn kiểu Acted Monoid cuối cùng từ cả 2 cách truyền (struct hoặc 7 tham số rời).
 template <
     typename Info,
     auto fop = nullptr, auto fe = nullptr,
     typename Tag = void,
     auto fmap = nullptr, auto fcomp = nullptr, auto fid = nullptr
 >
-using resolve_lazy_monoid_t =
-    typename cp::internal::resolve_lazy_monoid_impl<Info, fop, fe, Tag, fmap, fcomp, fid>::type;
+using resolve_acted_monoid_t =
+    typename cp::internal::resolve_acted_monoid_impl<Info, fop, fe, Tag, fmap, fcomp, fid>::type;
 
 } // namespace traits
 } // namespace cp

@@ -12,7 +12,7 @@ namespace ds {
  *
  * **Ràng buộc đại số:**
  * - Bắt buộc là **Monoid giao hoán** (`commutative_monoid`) cho `add` và `prefix_query`.
- * - Để gọi `range_query(l, r)`, `point_query(p)`, `modify(p, val)` bắt buộc có `inv(a)` (**Group**).
+ * - Để gọi `range_query(l, r)`, `point_query(p)`, `set(p, val)` bắt buộc có `inv(a)` (**Group**).
  * - Để gọi `min_left(k)`, `max_right(k)` thì `value_type` cần hỗ trợ `<` và `<=` (và tính đơn điệu).
  *
  * @tparam Info Kiểu phần tử `Tp` (tự hiểu là `add_group<Tp>`), HOẶC struct monoid/group,
@@ -116,7 +116,7 @@ public:
     }
 
     /// @brief Gán lại giá trị `val` cho vị trí `p` (yêu cầu Group có `inv`)
-    void modify(int p, const value_type& val)
+    void set(int p, const value_type& val)
         requires cp::traits::group<monoid_type>
     {
         assert(0 <= p && p < n);
@@ -156,8 +156,13 @@ public:
         return op(prefix_query(r), inv(prefix_query(l)));
     }
 
+    /// @brief Truy vấn trên toàn bộ mảng [0, n)
+    value_type all_query() const {
+        return prefix_query(n);
+    }
+
     /// @brief Tìm vị trí p nhỏ nhất sao cho prefix_query(p) >= k (cần tính đơn điệu)
-    int min_left(const value_type& k) const
+    int lower_bound(const value_type& k) const
         requires cp::traits::ordered<value_type>
     {
         if (k <= e()) return 0;
@@ -181,7 +186,7 @@ public:
     }
 
     /// @brief Tìm vị trí p lớn nhất sao cho prefix_query(p) <= k (cần tính đơn điệu)
-    int max_right(const value_type& k) const
+    int upper_bound(const value_type& k) const
         requires cp::traits::ordered<value_type>
     {
         int p = 1;

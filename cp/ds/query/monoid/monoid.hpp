@@ -16,7 +16,7 @@ namespace ds {
  * **Quy ước các cờ tính chất:**
  * - `is_commutative`: phép toán giao hoán (`op(a, b) == op(b, a)`). Cần cho Fenwick Tree.
  * - `is_idempotent`: phép toán lũy đẳng (`op(a, a) == a`). Cần cho RMQ / Sparse Table.
- * - Có hàm `inv(a)`: tạo thành Group (nhóm), cho phép `range_query` và `modify` trên Fenwick Tree.
+ * - Có hàm `inv(a)`: tạo thành Group (nhóm), cho phép `range_query` và `set` trên Fenwick Tree.
  */
 namespace monoid {
 

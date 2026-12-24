@@ -176,12 +176,24 @@ public:
     }
 
     /// @brief Thay đổi giá trị tại vị trí p thành val
-    void modify(int p, const value_type& val) {
+    void set(int p, const value_type& val) {
         assert(0 <= p && p < size());
         int l, mid, r;
         split(root, p, l, r);
         split(r, 1, mid, r);
         nodes[mid].val = val;
+        pull(mid);
+        merge(r, mid, r);
+        merge(root, l, r);
+    }
+
+    /// @brief Kết hợp thêm giá trị `val` vào vị trí `p` (`a[p] = op(a[p], val)`)
+    void add(int p, const value_type& val) {
+        assert(0 <= p && p < size());
+        int l, mid, r;
+        split(root, p, l, r);
+        split(r, 1, mid, r);
+        nodes[mid].val = op(nodes[mid].val, val);
         pull(mid);
         merge(r, mid, r);
         merge(root, l, r);

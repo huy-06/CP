@@ -79,10 +79,18 @@ public:
     }
 
     /// @brief Gán giá trị val cho phần tử tại vị trí p (0-indexed)
-    void modify(int p, const value_type& val) {
+    void set(int p, const value_type& val) {
         assert(0 <= p && p < n);
         p += size;
         tree[p] = val;
+        for (p >>= 1; p > 0; p >>= 1) pull(p);
+    }
+
+    /// @brief Kết hợp thêm giá trị `val` vào vị trí `p` (`a[p] = op(a[p], val)`, 0-indexed)
+    void add(int p, const value_type& val) {
+        assert(0 <= p && p < n);
+        p += size;
+        tree[p] = op(tree[p], val);
         for (p >>= 1; p > 0; p >>= 1) pull(p);
     }
 
@@ -108,8 +116,9 @@ public:
         return op(sml, smr);
     }
 
-    /// @brief Truy vấn trên toàn bộ mảng[0, n)
+    /// @brief Truy vấn trên toàn bộ mảng [0, n)
     value_type all_query() const {
+        if (n == 0) return e();
         return tree[1];
     }
 

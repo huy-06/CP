@@ -1,6 +1,6 @@
 #include <vector>
 #include <cassert>
-#include "../../../traits/lazy_monoid.hpp"
+#include "../../../traits/acted_monoid.hpp"
 
 #ifndef CP_DS_QUERY_LAZY_SEGMENT_TREE
 #define CP_DS_QUERY_LAZY_SEGMENT_TREE
@@ -8,11 +8,11 @@ namespace cp {
 namespace ds {
 
 /**
- * @brief Cấu trúc dữ liệu Lazy Segment Tree (hỗ trợ cả Lazy Monoid struct lẫn truyền hàm rời).
+ * @brief Cấu trúc dữ liệu Lazy Segment Tree (hỗ trợ cả Acted Monoid struct lẫn truyền hàm rời).
  *
- * Cập nhật đoạn (`range_apply`) và truy vấn đoạn (`range_query`) trong `O(log N)`.
+ * Cập nhật đoạn (`range_apply`), cập nhật điểm (`apply`, `set`, `add`) và truy vấn đoạn (`range_query`) trong `O(log N)`.
  *
- * @tparam Info  Kiểu Lazy Monoid (vd: `cp::ds::lazy_monoid::range_add_sum<long long>`)
+ * @tparam Info  Kiểu Acted Monoid (vd: `cp::ds::monoid::range_add_sum<long long>`)
  *               HOẶC kiểu dữ liệu nút `info`.
  * @tparam fop   (Tùy chọn) Hàm gộp 2 nút con `op(a, b)` (nhận `info` hoặc `const info&`).
  * @tparam fe    (Tùy chọn) Hàm trả về nút đơn vị `e()`.
@@ -24,11 +24,11 @@ namespace ds {
  * **Lưu ý thứ tự gộp tag:** `composition(f, g)` tương đương `f(g(x))`,
  * trong đó `f` là tag mới đến sau, `g` là tag cũ đang tồn tại trên nút.
  *
- * **Cách 1 — Dùng preset Lazy Monoid:**
+ * **Cách 1 — Dùng preset Acted Monoid:**
  * ```cpp
- * using lm = cp::ds::lazy_monoid::range_add_sum<long long>;
- * std::vector<lm::value_type> a(n, {0, 1});
- * cp::ds::lazy_segment_tree<lm> seg(a);
+ * using am = cp::ds::monoid::range_add_sum<long long>;
+ * std::vector<am::value_type> a(n, {0, 1});
+ * cp::ds::lazy_segment_tree<am> seg(a);
  * seg.range_apply(1, 4, 5);
  * long long total = seg.range_query(1, 4).sum;
  * ```
@@ -56,28 +56,28 @@ template <
 >
 class lazy_segment_tree {
 public:
-    using lazy_monoid_type = cp::traits::resolve_lazy_monoid_t<Info, fop, fe, Tag, fmap, fcomp, fid>;
-    using value_type = typename lazy_monoid_type::value_type;
-    using lazy_type = typename lazy_monoid_type::lazy_type;
+    using acted_monoid_type = cp::traits::resolve_acted_monoid_t<Info, fop, fe, Tag, fmap, fcomp, fid>;
+    using value_type = typename acted_monoid_type::value_type;
+    using lazy_type = typename acted_monoid_type::lazy_type;
 
     static constexpr value_type op(const value_type& a, const value_type& b) {
-        return lazy_monoid_type::op(a, b);
+        return acted_monoid_type::op(a, b);
     }
 
     static constexpr value_type e() {
-        return lazy_monoid_type::e();
+        return acted_monoid_type::e();
     }
 
     static constexpr value_type mapping(const lazy_type& f, const value_type& x) {
-        return lazy_monoid_type::mapping(f, x);
+        return acted_monoid_type::mapping(f, x);
     }
 
     static constexpr lazy_type composition(const lazy_type& f, const lazy_type& g) {
-        return lazy_monoid_type::composition(f, g);
+        return acted_monoid_type::composition(f, g);
     }
 
     static constexpr lazy_type id() {
-        return lazy_monoid_type::id();
+        return acted_monoid_type::id();
     }
 
     /// @brief Khởi tạo cây rỗng
@@ -114,11 +114,29 @@ public:
     }
 
     /// @brief Gán giá trị val cho phần tử tại vị trí p
-    void modify(int p, const value_type& val) {
+    void set(int p, const value_type& val) {
         assert(0 <= p && p < n);
         p += size;
         for (int i = height; i >= 1; --i) push(p >> i);
         tree[p] = val;
+        for (int i = 1; i <= height; ++i) pull(p >> i);
+    }
+
+    /// @brief Kết hợp thêm giá trị `val` vào vị trí `p` (`a[p] = op(a[p], val)`)
+    void add(int p, const value_type& val) {
+        assert(0 <= p && p < n);
+        p += size;
+        for (int i = height; i >= 1; --i) push(p >> i);
+        tree[p] = op(tree[p], val);
+        for (int i = 1; i <= height; ++i) pull(p >> i);
+    }
+
+    /// @brief Áp dụng tag t lên phần tử tại vị trí p (0-indexed)
+    void apply(int p, const lazy_type& t) {
+        assert(0 <= p && p < n);
+        p += size;
+        for (int i = height; i >= 1; --i) push(p >> i);
+        tree[p] = mapping(t, tree[p]);
         for (int i = 1; i <= height; ++i) pull(p >> i);
     }
 
@@ -133,8 +151,8 @@ public:
             if (((r >> i) << i) != r) push((r - 1) >> i);
         }
         for (int a = l, b = r; a < b; a >>= 1, b >>= 1) {
-            if (a & 1) apply(a++, t);
-            if (b & 1) apply(--b, t);
+            if (a & 1) apply_node(a++, t);
+            if (b & 1) apply_node(--b, t);
         }
         for (int i = 1; i <= height; ++i) {
             if (((l >> i) << i) != l) pull(l >> i);
@@ -170,8 +188,9 @@ public:
         return op(sml, smr);
     }
 
-    /// @brief Lấy tổng toàn mảng
+    /// @brief Lấy tổng toàn mảng [0, n)
     value_type all_query() const {
+        if (n == 0) return e();
         return tree[1];
     }
 
@@ -242,14 +261,14 @@ private:
         tree[i] = op(tree[i << 1], tree[(i << 1) | 1]);
     }
 
-    void apply(int i, const lazy_type& t) {
+    void apply_node(int i, const lazy_type& t) {
         tree[i] = mapping(t, tree[i]);
         if (i < size) lazy[i] = composition(t, lazy[i]);
     }
 
     void push(int i) {
-       apply(i << 1, lazy[i]);
-       apply((i << 1) | 1, lazy[i]);
+       apply_node(i << 1, lazy[i]);
+       apply_node((i << 1) | 1, lazy[i]);
        lazy[i] = id();
     }
 };

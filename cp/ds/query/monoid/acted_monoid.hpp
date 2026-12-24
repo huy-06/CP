@@ -1,11 +1,11 @@
 #include <limits>
 
-#ifndef CP_DS_QUERY_LAZY_MONOID
-#define CP_DS_QUERY_LAZY_MONOID
+#ifndef CP_DS_QUERY_ACTED_MONOID
+#define CP_DS_QUERY_ACTED_MONOID
 namespace cp {
 namespace ds {
 /**
- * @brief Tập các Lazy Monoid (Monoid kèm tác động lười) dựng sẵn.
+ * @brief Tập các Acted Monoid (Monoid kèm tác động lười) dựng sẵn.
  *
  * Dùng cho các cấu trúc dữ liệu CÓ lazy như `lazy_segment_tree` và `lazy_implicit_treap`.
  *
@@ -16,13 +16,18 @@ namespace monoid {
 
 /**
  * @brief Node lưu tổng đoạn kèm độ dài đoạn (dùng cho range_add/set/affine - range_sum).
+ *
+ * - Default constructor `sum_len_node()` -> `{0, 0}` (dùng cho phần tử đơn vị `e()`).
+ * - Chuyển đổi từ 1 giá trị `sum_len_node(s)` -> `{s, 1}` (mặc định là 1 lá độ dài 1,
+ *   tránh bẫy quên truyền `len` khiến `range_apply` nhân với `0`).
  */
 template <typename Tp>
 struct sum_len_node {
     Tp sum;
     int len;
 
-    constexpr sum_len_node(Tp s = Tp(0), int l = 0) : sum(s), len(l) {}
+    constexpr sum_len_node() : sum(Tp(0)), len(0) {}
+    constexpr sum_len_node(Tp s, int l = 1) : sum(s), len(l) {}
 };
 
 /**
@@ -49,7 +54,7 @@ struct affine_tag {
 };
 
 /**
- * @brief Lazy Monoid: Cộng đoạn - Truy vấn tổng đoạn (Range Add - Range Sum).
+ * @brief Acted Monoid: Cộng đoạn - Truy vấn tổng đoạn (Range Add - Range Sum).
  *
  * **Ví dụ:**
  * ```cpp
@@ -87,7 +92,7 @@ struct range_add_sum {
 };
 
 /**
- * @brief Lazy Monoid: Cộng đoạn - Truy vấn nhỏ nhất đoạn (Range Add - Range Min).
+ * @brief Acted Monoid: Cộng đoạn - Truy vấn nhỏ nhất đoạn (Range Add - Range Min).
  *
  * **Lưu ý:** Giữ nguyên `e()` (`+inf`) khi áp tag để tránh tràn số ở nút rỗng.
  */
@@ -118,7 +123,7 @@ struct range_add_min {
 };
 
 /**
- * @brief Lazy Monoid: Cộng đoạn - Truy vấn lớn nhất đoạn (Range Add - Range Max).
+ * @brief Acted Monoid: Cộng đoạn - Truy vấn lớn nhất đoạn (Range Add - Range Max).
  *
  * **Lưu ý:** Giữ nguyên `e()` (`-inf`) khi áp tag để tránh tràn số ở nút rỗng.
  */
@@ -149,7 +154,7 @@ struct range_add_max {
 };
 
 /**
- * @brief Lazy Monoid: Gán đoạn - Truy vấn tổng đoạn (Range Set - Range Sum).
+ * @brief Acted Monoid: Gán đoạn - Truy vấn tổng đoạn (Range Set - Range Sum).
  *
  * **Ví dụ:**
  * ```cpp
@@ -187,7 +192,7 @@ struct range_set_sum {
 };
 
 /**
- * @brief Lazy Monoid: Gán đoạn - Truy vấn nhỏ nhất đoạn (Range Set - Range Min).
+ * @brief Acted Monoid: Gán đoạn - Truy vấn nhỏ nhất đoạn (Range Set - Range Min).
  */
 template <typename Tp>
 struct range_set_min {
@@ -216,7 +221,7 @@ struct range_set_min {
 };
 
 /**
- * @brief Lazy Monoid: Gán đoạn - Truy vấn lớn nhất đoạn (Range Set - Range Max).
+ * @brief Acted Monoid: Gán đoạn - Truy vấn lớn nhất đoạn (Range Set - Range Max).
  */
 template <typename Tp>
 struct range_set_max {
@@ -245,7 +250,7 @@ struct range_set_max {
 };
 
 /**
- * @brief Lazy Monoid: Biến đổi tuyến tính `a[i] = mul * a[i] + add` - Truy vấn tổng đoạn.
+ * @brief Acted Monoid: Biến đổi tuyến tính `a[i] = mul * a[i] + add` - Truy vấn tổng đoạn.
  *
  * Thứ tự gộp tag: `f(g(x)) = (f.mul * g.mul) * x + (f.mul * g.add + f.add)`.
  */
@@ -276,7 +281,7 @@ struct range_affine_sum {
 };
 
 /**
- * @brief Lazy Monoid: Lật bit (0 <-> 1) trên đoạn - Đếm số bit 1 (tổng đoạn).
+ * @brief Acted Monoid: Lật bit (0 <-> 1) trên đoạn - Đếm số bit 1 (tổng đoạn).
  */
 template <typename Tp = int>
 struct range_flip_sum {

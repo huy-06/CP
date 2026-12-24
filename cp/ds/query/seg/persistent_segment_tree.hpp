@@ -88,9 +88,18 @@ public:
 
     // Tạo một phiên bản mới từ root cũ, gán val vào vị trí p
     // Trả về index của root mới
-    int modify(int prev_root, int p, const value_type& val) {
+    int set(int prev_root, int p, const value_type& val) {
         assert(0 <= p && p < n);
-        int new_root = modify(prev_root, 0, n, p, val);
+        int new_root = set(prev_root, 0, n, p, val);
+        roots.push_back(new_root);
+        return new_root;
+    }
+
+    // Tạo một phiên bản mới từ root cũ, kết hợp thêm val vào vị trí p (a[p] = op(a[p], val))
+    // Trả về index của root mới
+    int add(int prev_root, int p, const value_type& val) {
+        assert(0 <= p && p < n);
+        int new_root = add(prev_root, 0, n, p, val);
         roots.push_back(new_root);
         return new_root;
     }
@@ -175,17 +184,35 @@ private:
         return u;
     }
 
-    int modify(int u, int l, int r, int p, const value_type& v) {
+    int set(int u, int l, int r, int p, const value_type& v) {
         int new_u = copy_node(u);
         if (l == r - 1) {
             nodes[new_u].val = v;
         } else {
             int mid = l + (r - l) / 2;
             if (p < mid) {
-                int child = modify(nodes[u].l, l, mid, p, v);
+                int child = set(nodes[u].l, l, mid, p, v);
                 nodes[new_u].l = child;
             } else {
-                int child = modify(nodes[u].r, mid, r, p, v);
+                int child = set(nodes[u].r, mid, r, p, v);
+                nodes[new_u].r = child;
+            }
+            pull(new_u);
+        }
+        return new_u;
+    }
+
+    int add(int u, int l, int r, int p, const value_type& v) {
+        int new_u = copy_node(u);
+        if (l == r - 1) {
+            nodes[new_u].val = op(nodes[u].val, v);
+        } else {
+            int mid = l + (r - l) / 2;
+            if (p < mid) {
+                int child = add(nodes[u].l, l, mid, p, v);
+                nodes[new_u].l = child;
+            } else {
+                int child = add(nodes[u].r, mid, r, p, v);
                 nodes[new_u].r = child;
             }
             pull(new_u);

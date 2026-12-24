@@ -11,7 +11,7 @@ namespace traits {
  * Ngoài yêu cầu của `monoid`, cần thêm phần tử nghịch đảo:
  * - `G::inv(a)`: trả về phần tử nghịch đảo thỏa `op(a, inv(a)) == e()`.
  *
- * Dùng cho các thao tác cần trừ ngược trên Fenwick Tree như `range_query`, `point_query`, `modify`.
+ * Dùng cho các thao tác cần trừ ngược trên Fenwick Tree như `range_query`, `point_query`, `set`.
  */
 template <typename G>
 concept group = monoid<G> && requires(const typename G::value_type& a) {
@@ -22,14 +22,14 @@ concept group = monoid<G> && requires(const typename G::value_type& a) {
  * @brief Xác định phép toán có tính giao hoán (`op(a, b) == op(b, a)`) hay không.
  *
  * - Nếu `M` khai báo `M::is_commutative`, lấy giá trị đó.
- * - Nếu không khai báo (vd: hàm tự viết truyền rời), mặc định là `true`.
+ * - Nếu không khai báo (vd: hàm tự viết truyền rời), mặc định là `false` (an toàn).
  */
 template <typename M>
 inline constexpr bool is_commutative_v = [] {
     if constexpr (requires { { M::is_commutative } -> std::convertible_to<bool>; }) {
         return static_cast<bool>(M::is_commutative);
     } else {
-        return true;
+        return false; // An toàn: không khai báo thì coi như KHÔNG giao hoán
     }
 }();
 
@@ -46,31 +46,6 @@ template <typename T>
 concept ordered = requires(const T& a, const T& b) {
     { a < b } -> std::convertible_to<bool>;
     { a <= b } -> std::convertible_to<bool>;
-};
-
-/**
- * @brief Group phép cộng mặc định: `op(a, b) = a + b`, `inv(a) = -a`, `e() = 0`.
- *
- * Được dùng làm mặc định khi viết tắt `fenwick_tree<long long>` (không cần include
- * `cp/ds/query/monoid/monoid.hpp`), và được tái sử dụng trực tiếp bởi `cp::ds::monoid::add`.
- */
-template <typename Tp>
-struct add_group {
-    using value_type = Tp;
-    static constexpr bool is_commutative = true;
-    static constexpr bool is_idempotent = false;
-
-    static constexpr value_type op(const value_type& a, const value_type& b) {
-        return a + b;
-    }
-
-    static constexpr value_type inv(const value_type& a) {
-        return -a;
-    }
-
-    static constexpr value_type e() {
-        return value_type(0);
-    }
 };
 
 /**

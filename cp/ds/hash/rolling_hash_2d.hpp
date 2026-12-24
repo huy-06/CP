@@ -1,107 +1,161 @@
-#include <vector>
-#include <string>
-#include "../../alg/utils/random.hpp"
-#include "../math/mod/montgomery_modint.hpp"
+#include <cassert>
+#include "hash_base.hpp"
 
 #ifndef CP_DS_STRING_ROLLING_HASH_2D
 #define CP_DS_STRING_ROLLING_HASH_2D
+
 namespace cp {
 namespace ds {
 
-class rolling_hash_2d {
+/// @brief Cấu trúc Rolling Hash 2D cho ma trận/lưới 2 chiều.
+/// @tparam mint Kiểu số học modulo (mặc định: montgomery_modint<(1ULL << 61) - 1>).
+template <traits::modint mint = montgomery_modint<(1ULL << 61) - 1>>
+class basic_rolling_hash_2d {
+    using row_contex = hash_base<mint, 1>;
+    using col_contex = hash_base<mint, 2>;
+
 public:
-    using value_type = montgomery_modint<(1ull << 61) - 1>;
+    using value_type = mint;
 
-    rolling_hash_2d() : n(0), m(0) {}
+    /// @brief Khởi tạo rolling_hash_2d rỗng (0 x 0).
+    basic_rolling_hash_2d() : _n(0), _m(0), _pref(1, value_type(0)) {}
 
-    template <typename Array>
-    explicit rolling_hash_2d(const Array& a) {
+    /// @brief Khởi tạo rolling_hash_2d từ ma trận (vector<string>, vector<vector<int>>, ...).
+    template <typename Matrix>
+    explicit basic_rolling_hash_2d(const Matrix& a) {
         init(a);
     }
 
-    template <typename Array>
-    void init(const Array& a) {
-        n = int(a.size());
-        m = (n == 0) ? 0 : int(a[0].size());
+    /// @brief Xây dựng bảng tiền tố hash 2D trong O(N * M).
+    template <typename Matrix>
+    void init(const Matrix& a) {
+        _n = static_cast<int>(a.size());
+        _m = (_n == 0) ? 0 : static_cast<int>(a[0].size());
 
-        if (base_r.val() == 0) {
-            auto dist = std::uniform_int_distribution<unsigned long long>(
-                256, 
-                value_type::mod() - 1
-            );
-            base_r = value_type(dist(alg::random64));
-            base_c = value_type(dist(alg::random64));
-            while (base_r == base_c) {
-                base_c = value_type(dist(alg::random64));
-            }
-        }
+        value_type br = base_r();
+        value_type bc = base_c();
+        value_type brc = br * bc;
+        row_contex::prepare_pow(_n);
+        col_contex::prepare_pow(_m);
 
-        prepare_pow(pow_r, n, base_r);
-        prepare_pow(pow_c, m, base_c);
-
-        pref.assign((n + 1) * (m + 1), value_type(0));
-        for (int i = 0; i < n; ++i) {
-            for (int j = 0; j < m; ++j) {
-                value_type res = get_pref(i, j + 1) * base_r
-                               + get_pref(i + 1, j) * base_c
-                               - get_pref(i, j) * (base_r * base_c)
+        _pref.assign((_n + 1) * (_m + 1), value_type(0));
+        for (int i = 0; i < _n; ++i) {
+            assert(static_cast<int>(a[i].size()) == _m);
+            for (int j = 0; j < _m; ++j) {
+                value_type res = get_pref(i, j + 1) * br
+                               + get_pref(i + 1, j) * bc
+                               - get_pref(i, j) * brc
                                + value_type(a[i][j]);
                 set_pref(i + 1, j + 1, res);
             }
         }
     }
 
-    // Lấy hash đoạn [xs, xe), [ys, ye) (0-based)
-    value_type rect_hash(int xs, int ys, int xe, int ye) const {
-        assert(0 <= xs && xs <= xe && xe <= n);
-        assert(0 <= ys && ys <= ye && ye <= m);
+    /// @brief Xóa dữ liệu về ma trận rỗng.
+    void clear() {
+        _n = _m = 0;
+        _pref.assign(1, value_type(0));
+    }
+
+    int rows() const noexcept { 
+        return _n;
+    }
+
+    int cols() const noexcept { 
+        return _m;
+    }
+
+    bool empty() const noexcept { 
+        return _n == 0 || _m == 0;
+    }
+
+    /// @brief Lấy hash hình chữ nhật [xs, xe) x [ys, ye) (0-based) trong O(1).
+    value_type rect(int xs, int ys, int xe, int ye) const {
+        assert(0 <= xs && xs <= xe && xe <= _n);
+        assert(0 <= ys && ys <= ye && ye <= _m);
         if (xs == xe || ys == ye) return value_type(0);
 
-        value_type res = get_pref(xe, ye)
-                       - get_pref(xs, ye) * pow_r[xe - xs]
-                       - get_pref(xe, ys) * pow_c[ye - ys]
-                       + get_pref(xs, ys) * (pow_r[xe - xs] * pow_c[ye - ys]);
-                       
+        value_type pr = pow_r(xe - xs);
+        value_type pc = pow_c(ye - ys);
+        return get_pref(xe, ye)
+             - get_pref(xs, ye) * pr
+             - get_pref(xe, ys) * pc
+             + get_pref(xs, ys) * (pr * pc);
+    }
+
+    /// @brief Cú pháp viết tắt của rect(xs, ys, xe, ye).
+    value_type operator()(int xs, int ys, int xe, int ye) const {
+        return rect(xs, ys, xe, ye);
+    }
+
+    /// @brief Lấy hash của toàn bộ ma trận [0, rows) x [0, cols).
+    value_type all() const {
+        return rect(0, 0, _n, _m);
+    }
+
+    /// @brief Tính nhanh hash 2D của ma trận mẫu mà không cần cấp phát bảng _pref.
+    template <typename Matrix>
+    static value_type of(const Matrix& a) {
+        int n = static_cast<int>(a.size());
+        if (n == 0) 
+            return value_type(0);
+
+        int m = static_cast<int>(a[0].size());
+        if (m == 0) 
+            return value_type(0);
+
+        value_type br = base_r();
+        value_type bc = base_c();
+        value_type res(0);
+        for (int i = 0; i < n; ++i) {
+            assert(static_cast<int>(a[i].size()) == m);
+            value_type row_h(0);
+            for (int j = 0; j < m; ++j) {
+                row_h = row_h * bc + value_type(a[i][j]);
+            }
+            res = res * br + row_h;
+        }
         return res;
     }
-    
-    // Lấy hash cả chuỗi
-    value_type all_hash() const {
-        return rect_hash(0, 0, n, m);
-    }
-    
-private:
-    int n, m;
-    std::vector<value_type> pref;
 
-    static value_type base_r, base_c;
-    static std::vector<value_type> pow_r, pow_c;
+    /// @brief Cơ số theo chiều hàng.
+    static value_type base_r() { 
+        return row_contex::base();
+    }
+
+    /// @brief Cơ số theo chiều cột (luôn khác base_r).
+    static value_type base_c() { 
+        return col_contex::base(base_r());
+    }
+
+    /// @brief Tính base_r^k.
+    static value_type pow_r(long long k) {
+        return row_contex::pow(k);
+    }
+
+    /// @brief Tính base_c^k.
+    static value_type pow_c(long long k) {
+        base_c();
+        return col_contex::pow(k);
+    }
+
+private:
+    int _n, _m;
+    std::vector<value_type> _pref;
 
     inline void set_pref(int i, int j, value_type val) {
-        pref[i * (m + 1) + j] = val;
+        _pref[i * (_m + 1) + j] = val;
     }
 
     inline value_type get_pref(int i, int j) const {
-        return pref[i * (m + 1) + j];
-    }
-
-    void prepare_pow(std::vector<value_type>& p, int limit, value_type b) {
-        if (p.empty()) p.push_back(value_type(1));
-        if (int(p.size()) <= limit) {
-            p.reserve(limit + 1);
-            while (int(p.size()) <= limit) {
-                p.push_back(p.back() * b);
-            }
-        }
+        return _pref[i * (_m + 1) + j];
     }
 };
 
-rolling_hash_2d::value_type rolling_hash_2d::base_r = rolling_hash_2d::value_type(0);
-rolling_hash_2d::value_type rolling_hash_2d::base_c = rolling_hash_2d::value_type(0);
-std::vector<rolling_hash_2d::value_type> rolling_hash_2d::pow_r = {rolling_hash_2d::value_type(1)};
-std::vector<rolling_hash_2d::value_type> rolling_hash_2d::pow_c = {rolling_hash_2d::value_type(1)};
-
+/// @brief Rolling Hash 2D mặc định dùng modulo 2^61 - 1.
+using rolling_hash_2d = basic_rolling_hash_2d<>;
 
 } // namespace ds
 } // namespace cp
+
 #endif

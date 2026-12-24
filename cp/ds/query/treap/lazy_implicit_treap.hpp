@@ -3,7 +3,7 @@
 #include <random>
 #include <utility>
 #include <algorithm>
-#include "../../../traits/lazy_monoid.hpp"
+#include "../../../traits/acted_monoid.hpp"
 
 #ifndef CP_DS_QUERY_LAZY_IMPLICIT_TREAP
 #define CP_DS_QUERY_LAZY_IMPLICIT_TREAP
@@ -12,12 +12,12 @@ namespace ds {
 
 /**
  * @brief Cấu trúc dữ liệu Implicit Treap Lazy Propagation
- *        (hỗ trợ cả Lazy Monoid struct lẫn truyền hàm rời).
+ *        (hỗ trợ cả Acted Monoid struct lẫn truyền hàm rời).
  *
  * Cho phép Chèn, Xóa, Đảo ngược, Di chuyển đoạn, Cập nhật đoạn và Truy vấn đoạn trong `O(log N)`.
  * Sử dụng Node Pool (mảng liên tiếp) để tối ưu bộ nhớ và cache.
  *
- * @tparam Info  Kiểu Lazy Monoid (vd: `cp::ds::lazy_monoid::range_add_sum<long long>`)
+ * @tparam Info  Kiểu Acted Monoid (vd: `cp::ds::monoid::range_add_sum<long long>`)
  *               HOẶC kiểu dữ liệu nút `info`.
  * @tparam fop   (Tùy chọn) Hàm gộp 2 nút con `op(a, b)` (nhận `info` hoặc `const info&`).
  * @tparam fe    (Tùy chọn) Hàm trả về nút đơn vị `e()`.
@@ -29,11 +29,11 @@ namespace ds {
  * **Lưu ý thứ tự gộp tag:** `composition(f, g)` tương đương `f(g(x))`,
  * trong đó `f` là tag mới đến sau, `g` là tag cũ đang nằm trên nút.
  *
- * **Cách 1 — Dùng preset Lazy Monoid:**
+ * **Cách 1 — Dùng preset Acted Monoid:**
  * ```cpp
- * using lm = cp::ds::lazy_monoid::range_add_sum<long long>;
- * std::vector<lm::value_type> a(n, {0, 1});
- * cp::ds::lazy_implicit_treap<lm> tr(a);
+ * using am = cp::ds::monoid::range_add_sum<long long>;
+ * std::vector<am::value_type> a(n, {0, 1});
+ * cp::ds::lazy_implicit_treap<am> tr(a);
  * tr.range_apply(l, r, 5);
  * long long ans = tr.range_query(l, r).sum;
  * ```
@@ -56,28 +56,28 @@ template <
 >
 class lazy_implicit_treap {
 public:
-    using lazy_monoid_type = cp::traits::resolve_lazy_monoid_t<Info, fop, fe, Tag, fmap, fcomp, fid>;
-    using value_type = typename lazy_monoid_type::value_type;
-    using lazy_type = typename lazy_monoid_type::lazy_type;
+    using acted_monoid_type = cp::traits::resolve_acted_monoid_t<Info, fop, fe, Tag, fmap, fcomp, fid>;
+    using value_type = typename acted_monoid_type::value_type;
+    using lazy_type = typename acted_monoid_type::lazy_type;
 
     static constexpr value_type op(const value_type& a, const value_type& b) {
-        return lazy_monoid_type::op(a, b);
+        return acted_monoid_type::op(a, b);
     }
 
     static constexpr value_type e() {
-        return lazy_monoid_type::e();
+        return acted_monoid_type::e();
     }
 
     static constexpr value_type mapping(const lazy_type& f, const value_type& x) {
-        return lazy_monoid_type::mapping(f, x);
+        return acted_monoid_type::mapping(f, x);
     }
 
     static constexpr lazy_type composition(const lazy_type& f, const lazy_type& g) {
-        return lazy_monoid_type::composition(f, g);
+        return acted_monoid_type::composition(f, g);
     }
 
     static constexpr lazy_type id() {
-        return lazy_monoid_type::id();
+        return acted_monoid_type::id();
     }
 
     /// @brief Khởi tạo cây rỗng
@@ -206,12 +206,24 @@ public:
     }
 
     /// @brief Thay đổi giá trị tại vị trí p thành val
-    void modify(int p, const value_type& val) {
+    void set(int p, const value_type& val) {
         assert(0 <= p && p < size());
         int l, mid, r;
         split(root, p, l, r);
         split(r, 1, mid, r);
         nodes[mid].val = val;
+        pull(mid);
+        merge(r, mid, r);
+        merge(root, l, r);
+    }
+
+    /// @brief Kết hợp thêm giá trị `val` vào vị trí `p` (`a[p] = op(a[p], val)`)
+    void add(int p, const value_type& val) {
+        assert(0 <= p && p < size());
+        int l, mid, r;
+        split(root, p, l, r);
+        split(r, 1, mid, r);
+        nodes[mid].val = op(nodes[mid].val, val);
         pull(mid);
         merge(r, mid, r);
         merge(root, l, r);

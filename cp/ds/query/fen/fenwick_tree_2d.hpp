@@ -12,7 +12,7 @@ namespace ds {
  * @brief Cấu trúc dữ liệu Fenwick Tree 2 Chiều tổng quát theo Monoid / Group.
  *
  * - Hỗ trợ `add` và `prefix_query` với mọi **Monoid giao hoán**.
- * - Hỗ trợ `rect_query`, `point_query`, `modify` khi có nghịch đảo `inv` (**Group**).
+ * - Hỗ trợ `rect_query`, `point_query`, `set` khi có nghịch đảo `inv` (**Group**).
  *
  * @tparam Info Kiểu phần tử `Tp` (tự hiểu là `add_group<Tp>`), struct monoid/group, hoặc `info` kèm hàm rời.
  * @tparam fop  (Tùy chọn) Hàm kết hợp `op(a, b)`.
@@ -67,22 +67,21 @@ public:
         init(data);
     }
 
-    /// @brief Cấp phát lại cây kích thước n x m với giá trị mặc định val
+    /// @brief Cấp phát lại cây kích thước n x m với giá trị mặc định val trong O(N * M)
     void init(int n, int m, const value_type& val = e()) {
         this->n = n;
         this->m = m;
-        tree.assign(n * m, e());
         if constexpr (std::equality_comparable<value_type>) {
-            if (val == e()) return;
-        }
-        for (int i = 0; i < n; ++i) {
-            for (int j = 0; j < m; ++j) {
-                add(i, j, val);
+            if (val == e()) {
+                tree.assign(n * m, e());
+                return;
             }
         }
+        tree.assign(n * m, val);
+        build_tree();
     }
 
-    /// @brief Xây dựng lại cây từ mảng 2D có sẵn
+    /// @brief Xây dựng lại cây từ mảng 2D có sẵn trong O(N * M)
     template <typename T>
     void init(const std::vector<std::vector<T>>& data) {
         n = static_cast<int>(data.size());
@@ -94,16 +93,12 @@ public:
 
         m = static_cast<int>(data[0].size());
         tree.assign(n * m, e());
-        const value_type zero = e();
         for (int i = 0; i < n; ++i) {
             for (int j = 0; j < m; ++j) {
-                value_type v = static_cast<value_type>(data[i][j]);
-                if constexpr (std::equality_comparable<value_type>) {
-                    if (v == zero) continue;
-                }
-                add(i, j, v);
+                tree[i * m + j] = static_cast<value_type>(data[i][j]);
             }
         }
+        build_tree();
     }
 
     /// @brief Kết hợp thêm `val` vào ô (x, y) (`a[x][y] = op(a[x][y], val)`)
@@ -120,7 +115,7 @@ public:
     }
 
     /// @brief Gán giá trị `val` tại ô (x, y) (yêu cầu Group có `inv`)
-    void modify(int x, int y, const value_type& val)
+    void set(int x, int y, const value_type& val)
         requires cp::traits::group<monoid_type>
     {
         assert(0 <= x && x < n);
@@ -167,9 +162,33 @@ public:
         return op(pos, inv(neg));
     }
 
+    /// @brief Truy vấn trên toàn bộ bảng [0, n) x [0, m)
+    value_type all_query() const {
+        return prefix_query(n, m);
+    }
+
 private:
     int n, m;
     std::vector<value_type> tree;
+
+    void build_tree() {
+        for (int i = 0; i < n; ++i) {
+            for (int j = 1; j <= m; ++j) {
+                int nj = j + (j & -j);
+                if (nj <= m) {
+                    tree[i * m + nj - 1] = op(tree[i * m + nj - 1], tree[i * m + j - 1]);
+                }
+            }
+        }
+        for (int i = 1; i <= n; ++i) {
+            int ni = i + (i & -i);
+            if (ni <= n) {
+                for (int j = 0; j < m; ++j) {
+                    tree[(ni - 1) * m + j] = op(tree[(ni - 1) * m + j], tree[(i - 1) * m + j]);
+                }
+            }
+        }
+    }
 };
 
 } // namespace ds

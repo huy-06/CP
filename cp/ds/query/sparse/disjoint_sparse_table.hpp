@@ -1,7 +1,7 @@
 #include <vector>
 #include <algorithm>
+#include <bit>
 #include <cassert>
-#include <cmath>
 #include "../../../traits/monoid.hpp"
 
 #ifndef CP_DS_DISJOINT_SPARSE_TABLE
@@ -119,7 +119,7 @@ public:
             return data_copy[l];
         }
 
-        int k = 31 - __builtin_clz(l ^ r_inclusive);
+        int k = std::bit_width(static_cast<unsigned int>(l ^ r_inclusive)) - 1;
         
         return op(table[k][l], table[k][r_inclusive]);
     }

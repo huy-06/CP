@@ -11,7 +11,7 @@ namespace traits {
  * @brief Kiểm tra kiểu `T` có phải sentinel mặc định `std::nullptr_t` hay không.
  *
  * Dùng để phân biệt giữa:
- * - Truyền trực tiếp struct `monoid` / `group` / `lazy_monoid` (các hàm để mặc định `nullptr`).
+ * - Truyền trực tiếp struct `monoid` / `group` / `acted_monoid` (các hàm để mặc định `nullptr`).
  * - Truyền rời `(info, op, e, ...)` (các hàm khác `nullptr`).
  */
 template <typename T>
@@ -51,7 +51,7 @@ concept monoid = requires(const typename M::value_type& a,
  * @brief Xác định phép toán có tính lũy đẳng (`op(a, a) == a`) hay không.
  *
  * - Nếu `M` khai báo `M::is_idempotent`, lấy giá trị đó.
- * - Nếu không khai báo (vd: hàm tự viết truyền rời), mặc định là `true`.
+ * - Nếu không khai báo (vd: hàm tự viết truyền rời), mặc định là `false` (an toàn).
  *
  * Ví dụ lũy đẳng: `min`, `max`, `gcd`, `bit_and`, `bit_or`.
  * Không lũy đẳng: `add`, `bit_xor`, `mul`.
@@ -61,13 +61,39 @@ inline constexpr bool is_idempotent_v = [] {
     if constexpr (requires { { M::is_idempotent } -> std::convertible_to<bool>; }) {
         return static_cast<bool>(M::is_idempotent);
     } else {
-        return true;
+        return false; // An toàn: không khai báo thì coi như KHÔNG lũy đẳng
     }
 }();
 
 /// @brief Concept Monoid lũy đẳng (dùng cho RMQ / Sparse Table).
 template <typename M>
 concept idempotent_monoid = monoid<M> && is_idempotent_v<M>;
+
+/**
+ * @brief Group/Monoid phép cộng mặc định: `op(a, b) = a + b`, `inv(a) = -a`, `e() = 0`.
+ *
+ * Được dùng làm mặc định khi viết tắt `segment_tree<long long>`, `fenwick_tree<long long>`,
+ * `disjoint_sparse_table<int>`, ... (không cần include `cp/ds/query/monoid/monoid.hpp`),
+ * và được tái sử dụng trực tiếp bởi `cp::ds::monoid::add`.
+ */
+template <typename Tp>
+struct add_group {
+    using value_type = Tp;
+    static constexpr bool is_commutative = true;
+    static constexpr bool is_idempotent = false;
+
+    static constexpr value_type op(const value_type& a, const value_type& b) {
+        return a + b;
+    }
+
+    static constexpr value_type inv(const value_type& a) {
+        return -a;
+    }
+
+    static constexpr value_type e() {
+        return value_type(0);
+    }
+};
 
 /**
  * @brief Wrapper biến bộ `(Info, fop, fe)` truyền rời thành struct Monoid.
@@ -92,19 +118,35 @@ struct direct_monoid {
 
 namespace internal {
 
+template <typename Info, auto fop, auto fe,
+          bool only_info =
+              cp::traits::is_null_fn_v<decltype(fop)> &&
+              cp::traits::is_null_fn_v<decltype(fe)>>
+struct resolve_monoid_impl;
+
+// Chỉ truyền 1 tham số: nếu là monoid thì dùng luôn, không thì mặc định là add_group<Info>.
 template <typename Info, auto fop, auto fe>
-struct resolve_monoid_impl {
+struct resolve_monoid_impl<Info, fop, fe, true> {
+    using type = std::conditional_t<
+        cp::traits::monoid<Info>,
+        Info,
+        cp::traits::add_group<Info>
+    >;
+
+    static_assert(cp::traits::monoid<type>,
+                  "Template argument must be a valid monoid struct or a type supporting +, unary -, and Tp(0).");
+};
+
+// Truyền hàm rời (info, op, e).
+template <typename Info, auto fop, auto fe>
+struct resolve_monoid_impl<Info, fop, fe, false> {
     static constexpr bool has_op = !cp::traits::is_null_fn_v<decltype(fop)>;
     static constexpr bool has_e = !cp::traits::is_null_fn_v<decltype(fe)>;
 
     static_assert(has_op == has_e,
                   "Must provide both op and e, or neither (when passing a monoid struct).");
 
-    using type = std::conditional_t<
-        has_op,
-        cp::traits::direct_monoid<Info, fop, fe>,
-        Info
-    >;
+    using type = cp::traits::direct_monoid<Info, fop, fe>;
 
     static_assert(cp::traits::monoid<type>,
                   "Template argument must be a valid monoid struct or (info, op, e).");
@@ -114,7 +156,12 @@ struct resolve_monoid_impl {
 
 namespace traits {
 
-/// @brief Chọn kiểu Monoid cuối cùng từ cả 2 cách truyền (struct hoặc hàm rời).
+/**
+ * @brief Chọn kiểu Monoid cuối cùng từ cả 3 cách truyền:
+ * - Kiểu phần tử `Tp` -> tự dùng `add_group<Tp>` (vd: `segment_tree<long long>`).
+ * - Struct monoid (vd: `segment_tree<cp::ds::monoid::max<int>>`).
+ * - Hàm rời `(info, op, e)` (vd: `segment_tree<info, op, e>`).
+ */
 template <typename Info, auto fop = nullptr, auto fe = nullptr>
 using resolve_monoid_t = typename cp::internal::resolve_monoid_impl<Info, fop, fe>::type;
 
