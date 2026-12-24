@@ -5,8 +5,8 @@
 #include "../../ds/geo/half_plane.hpp"
 #include "../../ds/geo/polygon.hpp"
 
-#ifndef CP_ALG_GEO_HALF_PLANE_HPP
-#define CP_ALG_GEO_HALF_PLANE_HPP
+#ifndef CP_ALG_GEO_HALF_PLANE
+#define CP_ALG_GEO_HALF_PLANE
 
 namespace cp {
 namespace alg {
@@ -75,4 +75,4 @@ ds::polygon<Tp> half_plane_intersection(std::vector<ds::half_plane<Tp>> hps) {
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GEO_HALF_PLANE_HPP
+#endif // CP_ALG_GEO_HALF_PLANE

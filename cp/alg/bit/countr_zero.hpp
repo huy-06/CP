@@ -1,8 +1,8 @@
 #include <bit>
 #include <type_traits>
 
-#ifndef CP_ALG_COUNTR_ZERO
-#define CP_ALG_COUNTR_ZERO
+#ifndef CP_ALG_BIT_COUNTR_ZERO
+#define CP_ALG_BIT_COUNTR_ZERO
 namespace cp {
 namespace alg {
 namespace bit {

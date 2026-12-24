@@ -1,7 +1,7 @@
 #include "../../graph/graph.hpp"
 
-#ifndef CP_DS_GRAPH_TREE
-#define CP_DS_GRAPH_TREE
+#ifndef CP_DS_TREE_BASE_TREE
+#define CP_DS_TREE_BASE_TREE
 
 namespace cp {
 namespace ds {
@@ -219,4 +219,4 @@ protected:
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_GRAPH_TREE
+#endif // CP_DS_TREE_BASE_TREE

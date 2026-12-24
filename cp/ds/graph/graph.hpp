@@ -4,8 +4,8 @@
 #include <span>
 #include "../edge/edge.hpp"
 
-#ifndef CP_DS_GRAPH
-#define CP_DS_GRAPH
+#ifndef CP_DS_GRAPH_GRAPH
+#define CP_DS_GRAPH_GRAPH
 
 namespace cp {
 namespace ds {
@@ -343,4 +343,4 @@ protected:
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_GRAPH
+#endif // CP_DS_GRAPH_GRAPH

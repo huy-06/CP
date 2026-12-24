@@ -1,8 +1,8 @@
 #include <ext/pb_ds/assoc_container.hpp>
 #include "../../ext/formatter.hpp"
 
-#ifndef CP_DS_TREE_MAP
-#define CP_DS_TREE_MAP
+#ifndef CP_DS_TREE_BST_MAP
+#define CP_DS_TREE_BST_MAP
 namespace cp {
 namespace ds {
 

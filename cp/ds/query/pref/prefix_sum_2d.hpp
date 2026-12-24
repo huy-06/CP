@@ -1,8 +1,8 @@
 #include <vector>
 #include <cassert>
 
-#ifndef CP_DS_QUERY_PREFIX_SUM_2D
-#define CP_DS_QUERY_PREFIX_SUM_2D
+#ifndef CP_DS_QUERY_PREF_PREFIX_SUM_2D
+#define CP_DS_QUERY_PREF_PREFIX_SUM_2D
 namespace cp {
 namespace ds {
 

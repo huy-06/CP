@@ -1,8 +1,8 @@
 #include <chrono>
 #include <random>
 
-#ifndef CP_ALG_RANDOM
-#define CP_ALG_RANDOM
+#ifndef CP_ALG_UTILS_RANDOM
+#define CP_ALG_UTILS_RANDOM
 namespace cp {
 namespace alg {
 

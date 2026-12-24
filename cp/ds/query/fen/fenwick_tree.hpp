@@ -2,8 +2,8 @@
 #include <cassert>
 #include "../../../traits/group.hpp"
 
-#ifndef CP_DS_QUERY_FENWICK_TREE
-#define CP_DS_QUERY_FENWICK_TREE
+#ifndef CP_DS_QUERY_FEN_FENWICK_TREE
+#define CP_DS_QUERY_FEN_FENWICK_TREE
 namespace cp {
 namespace ds {
 

@@ -2,8 +2,8 @@
 #include <vector>
 #include <string>
 
-#ifndef CP_ALG_IS_PALINDROME
-#define CP_ALG_IS_PALINDROME
+#ifndef CP_ALG_STRING_IS_PALINDROME
+#define CP_ALG_STRING_IS_PALINDROME
 namespace cp {
 namespace alg {
 

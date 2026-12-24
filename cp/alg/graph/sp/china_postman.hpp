@@ -2,8 +2,8 @@
 #include "../../../ds/edge/weight.hpp"
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_ALG_GRAPH_SHORTEST_PATH_CPP
-#define CP_ALG_GRAPH_SHORTEST_PATH_CPP
+#ifndef CP_ALG_GRAPH_SP_CHINA_POSTMAN
+#define CP_ALG_GRAPH_SP_CHINA_POSTMAN
 
 namespace cp {
 namespace alg {
@@ -95,4 +95,4 @@ typename Edge::value_type china_postman_problem(const ds::graph<Edge>& g) {
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GRAPH_SHORTEST_PATH_CPP
+#endif // CP_ALG_GRAPH_SP_CHINA_POSTMAN

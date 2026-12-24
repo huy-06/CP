@@ -1,7 +1,7 @@
 #include "dynamic_array.hpp"
 
-#ifndef CP_DS_INDEXED_MULTISET
-#define CP_DS_INDEXED_MULTISET
+#ifndef CP_DS_EXT_INDEXED_MULTISET
+#define CP_DS_EXT_INDEXED_MULTISET
 
 #if defined(__GNUC__) || defined(__clang__)
     #define CP_NOINLINE [[gnu::noinline]]

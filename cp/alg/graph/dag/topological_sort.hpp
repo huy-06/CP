@@ -1,8 +1,8 @@
 #include <queue>
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_GRAPH_TOPOLOGICAL_SORT
-#define CP_GRAPH_TOPOLOGICAL_SORT
+#ifndef CP_ALG_GRAPH_DAG_TOPOLOGICAL_SORT
+#define CP_ALG_GRAPH_DAG_TOPOLOGICAL_SORT
 
 namespace cp {
 namespace alg {
@@ -102,4 +102,4 @@ std::vector<int> lexicographical_topological_sort(const Graph& g) {
 } // namespace alg
 } // namespace cp
 
-#endif // CP_GRAPH_TOPOLOGICAL_SORT
+#endif // CP_ALG_GRAPH_DAG_TOPOLOGICAL_SORT

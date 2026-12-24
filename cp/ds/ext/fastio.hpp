@@ -2,8 +2,8 @@
 #include <vector>
 #include <type_traits>
 
-#ifndef CP_DS_FASTIO
-#define CP_DS_FASTIO
+#ifndef CP_DS_EXT_FASTIO
+#define CP_DS_EXT_FASTIO
 namespace cp {
 namespace ds {
 

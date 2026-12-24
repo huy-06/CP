@@ -5,8 +5,8 @@
 #include <limits>
 #include "../../cst/direction.hpp"
 
-#ifndef CP_ALG_SP_GRID_IS_REACHABLE
-#define CP_ALG_SP_GRID_IS_REACHABLE
+#ifndef CP_ALG_GRID_IS_REACHABLE
+#define CP_ALG_GRID_IS_REACHABLE
 namespace cp {
 namespace alg {
 

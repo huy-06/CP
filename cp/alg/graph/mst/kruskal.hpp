@@ -2,8 +2,8 @@
 #include "../../../ds/tree/dsu/dsu.hpp"
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_ALG_GRAPH_MST
-#define CP_ALG_GRAPH_MST
+#ifndef CP_ALG_GRAPH_MST_KRUSKAL
+#define CP_ALG_GRAPH_MST_KRUSKAL
 
 namespace cp {
 namespace alg {
@@ -51,4 +51,4 @@ std::pair<typename Edge::value_type, ds::graph<Edge>> kruskal(const ds::graph<Ed
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GRAPH_MST
+#endif // CP_ALG_GRAPH_MST_KRUSKAL

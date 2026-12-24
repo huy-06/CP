@@ -16,8 +16,8 @@
 #include <utility>
 #include "../ext/formatter.hpp"
 
-#ifndef CP_DS_DYNAMIC_ARRAY
-#define CP_DS_DYNAMIC_ARRAY
+#ifndef CP_DS_EXT_DYNAMIC_ARRAY
+#define CP_DS_EXT_DYNAMIC_ARRAY
 
 #if defined(__GNUC__) || defined(__clang__)
     #define CP_NOINLINE [[gnu::noinline]]

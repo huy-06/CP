@@ -3,8 +3,8 @@
 #include <concepts>
 #include "../../../traits/group.hpp"
 
-#ifndef CP_DS_QUERY_FENWICK_TREE_2D
-#define CP_DS_QUERY_FENWICK_TREE_2D
+#ifndef CP_DS_QUERY_FEN_FENWICK_TREE_2D
+#define CP_DS_QUERY_FEN_FENWICK_TREE_2D
 namespace cp {
 namespace ds {
 

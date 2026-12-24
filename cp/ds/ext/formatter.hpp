@@ -10,8 +10,8 @@
 #include <unordered_map>
 #include "../../cst/style.hpp"
 
-#ifndef CP_DS_FORMATTER
-#define CP_DS_FORMATTER
+#ifndef CP_DS_EXT_FORMATTER
+#define CP_DS_EXT_FORMATTER
 namespace cp {
 namespace internal {
 

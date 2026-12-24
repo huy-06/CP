@@ -4,8 +4,8 @@
 #include <optional>
 #include <utility>
 
-#ifndef CP_DS_TREE_DSU_ROLLBACK
-#define CP_DS_TREE_DSU_ROLLBACK
+#ifndef CP_DS_TREE_DSU_DSU_ROLLBACK
+#define CP_DS_TREE_DSU_DSU_ROLLBACK
 
 namespace cp {
 namespace ds {
@@ -127,4 +127,4 @@ private:
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_TREE_DSU_ROLLBACK
+#endif // CP_DS_TREE_DSU_DSU_ROLLBACK

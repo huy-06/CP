@@ -2,8 +2,8 @@
 #include <limits>
 #include <compare>
 
-#ifndef CP_DS_GRAPH_EDGE_WEIGHT
-#define CP_DS_GRAPH_EDGE_WEIGHT
+#ifndef CP_DS_EDGE_WEIGHT
+#define CP_DS_EDGE_WEIGHT
 
 namespace cp {
 namespace ds {
@@ -41,4 +41,4 @@ struct weight_edge {
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_GRAPH_EDGE_WEIGHT
+#endif // CP_DS_EDGE_WEIGHT

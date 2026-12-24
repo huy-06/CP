@@ -4,8 +4,8 @@
 #include <algorithm>
 #include <cassert>
 
-#ifndef CP_DS_INTERVAL_SET
-#define CP_DS_INTERVAL_SET
+#ifndef CP_DS_QUERY_INTERVAL_INTERVAL_SET
+#define CP_DS_QUERY_INTERVAL_INTERVAL_SET
 namespace cp {
 namespace ds {
 

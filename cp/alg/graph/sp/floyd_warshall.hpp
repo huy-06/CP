@@ -1,8 +1,8 @@
 #include "../../../ds/edge/weight.hpp"
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_ALG_GRAPH_SHORTEST_PATH_FLOYD_WARSHALL
-#define CP_ALG_GRAPH_SHORTEST_PATH_FLOYD_WARSHALL
+#ifndef CP_ALG_GRAPH_SP_FLOYD_WARSHALL
+#define CP_ALG_GRAPH_SP_FLOYD_WARSHALL
 
 namespace cp {
 namespace alg {
@@ -48,4 +48,4 @@ std::pair<std::vector<std::vector<typename Edge::value_type>>,
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GRAPH_SHORTEST_PATH_FLOYD_WARSHALL
+#endif // CP_ALG_GRAPH_SP_FLOYD_WARSHALL

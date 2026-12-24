@@ -1,8 +1,8 @@
 #include "../../../ds/edge/weight.hpp"
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_ALG_GRAPH_SHORTEST_PATH_TSP
-#define CP_ALG_GRAPH_SHORTEST_PATH_TSP
+#ifndef CP_ALG_GRAPH_SP_TSP
+#define CP_ALG_GRAPH_SP_TSP
 
 namespace cp {
 namespace alg {
@@ -76,4 +76,4 @@ std::pair<typename Edge::value_type, std::vector<int>> tsp(const ds::graph<Edge>
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GRAPH_SHORTEST_PATH_TSP
+#endif // CP_ALG_GRAPH_SP_TSP

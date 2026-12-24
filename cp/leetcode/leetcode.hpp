@@ -1,8 +1,8 @@
 #include "../init/library.hpp"
 #include "../debug/debug.h"
 
-#ifndef LEETCODE
-#define LEETCODE
+#ifndef CP_LEETCODE_LEETCODE
+#define CP_LEETCODE_LEETCODE
 
 struct ListNode {
     int val;

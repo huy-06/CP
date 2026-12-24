@@ -1,7 +1,7 @@
 #include "../base/tree.hpp"
 
-#ifndef CP_DS_TREE_CENTROID
-#define CP_DS_TREE_CENTROID
+#ifndef CP_DS_TREE_DEC_CENTROID
+#define CP_DS_TREE_DEC_CENTROID
 
 namespace cp {
 namespace ds {
@@ -183,4 +183,4 @@ private:
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_TREE_CENTROID
+#endif // CP_DS_TREE_DEC_CENTROID

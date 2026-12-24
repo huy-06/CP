@@ -1,7 +1,7 @@
 #include "set.hpp"
 
-#ifndef CP_DS_TREE_MULTISET
-#define CP_DS_TREE_MULTISET
+#ifndef CP_DS_TREE_BST_MULTISET
+#define CP_DS_TREE_BST_MULTISET
 namespace cp {
 namespace ds {
 

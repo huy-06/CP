@@ -2,8 +2,8 @@
 #include "../../../ds/edge/weight.hpp"
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_ALG_GRAPH_SHORTEST_PATH_SPFA
-#define CP_ALG_GRAPH_SHORTEST_PATH_SPFA
+#ifndef CP_ALG_GRAPH_SP_SPFA
+#define CP_ALG_GRAPH_SP_SPFA
 
 namespace cp {
 namespace alg {
@@ -56,4 +56,4 @@ std::pair<std::vector<typename Edge::value_type>, std::vector<int>> spfa(const d
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GRAPH_SHORTEST_PATH_SPFA
+#endif // CP_ALG_GRAPH_SP_SPFA

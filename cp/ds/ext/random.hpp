@@ -15,8 +15,8 @@
 #include <utility>
 #include <vector>
 
-#ifndef CP_DS_RANDOM
-#define CP_DS_RANDOM
+#ifndef CP_DS_EXT_RANDOM
+#define CP_DS_EXT_RANDOM
 
 namespace cp {
 namespace ds {
@@ -376,4 +376,4 @@ public:
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_RANDOM
+#endif // CP_DS_EXT_RANDOM

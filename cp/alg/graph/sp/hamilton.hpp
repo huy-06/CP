@@ -1,8 +1,8 @@
 #include "../../../ds/edge/weight.hpp"
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_ALG_GRAPH_SHORTEST_HAMILTON
-#define CP_ALG_GRAPH_SHORTEST_HAMILTON
+#ifndef CP_ALG_GRAPH_SP_HAMILTON
+#define CP_ALG_GRAPH_SP_HAMILTON
 
 namespace cp {
 namespace alg {
@@ -76,4 +76,4 @@ std::pair<typename Edge::value_type, std::vector<int>> hamilton(const ds::graph<
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GRAPH_SHORTEST_HAMILTON
+#endif // CP_ALG_GRAPH_SP_HAMILTON

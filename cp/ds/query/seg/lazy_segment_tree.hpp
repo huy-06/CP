@@ -2,8 +2,8 @@
 #include <cassert>
 #include "../../../traits/acted_monoid.hpp"
 
-#ifndef CP_DS_QUERY_LAZY_SEGMENT_TREE
-#define CP_DS_QUERY_LAZY_SEGMENT_TREE
+#ifndef CP_DS_QUERY_SEG_LAZY_SEGMENT_TREE
+#define CP_DS_QUERY_SEG_LAZY_SEGMENT_TREE
 namespace cp {
 namespace ds {
 

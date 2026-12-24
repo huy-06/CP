@@ -1,8 +1,8 @@
 #include <vector>
 #include <algorithm>
 
-#ifndef CP_ALG_SP_GRAPH_TRACE
-#define CP_ALG_SP_GRAPH_TRACE
+#ifndef CP_ALG_UTILS_TRACE_PATH
+#define CP_ALG_UTILS_TRACE_PATH
 namespace cp {
 namespace alg {
 

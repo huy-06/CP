@@ -5,8 +5,8 @@
 #include <algorithm>
 #include "../../../traits/monoid.hpp"
 
-#ifndef CP_DS_QUERY_IMPLICIT_TREAP
-#define CP_DS_QUERY_IMPLICIT_TREAP
+#ifndef CP_DS_QUERY_TREAP_IMPLICIT_TREAP
+#define CP_DS_QUERY_TREAP_IMPLICIT_TREAP
 namespace cp {
 namespace ds {
 

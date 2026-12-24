@@ -5,8 +5,8 @@
 #include <cstdlib>
 #include "../../../alg/utils/random.hpp"
 
-#ifndef CP_DS_RANDOMIZED_HEAP
-#define CP_DS_RANDOMIZED_HEAP
+#ifndef CP_DS_TREE_HEAP_RANDOMIZED_HEAP
+#define CP_DS_TREE_HEAP_RANDOMIZED_HEAP
 
 namespace cp {
 namespace ds {

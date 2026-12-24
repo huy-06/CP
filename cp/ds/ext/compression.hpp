@@ -1,9 +1,9 @@
 #include <vector>
 #include <algorithm>
-#include "hash_map.hpp"
+#include "../hash/hash_map.hpp"
 
-#ifndef CP_DS_HASH_COMPRESS
-#define CP_DS_HASH_COMPRESS
+#ifndef CP_DS_EXT_COMPRESSION
+#define CP_DS_EXT_COMPRESSION
 namespace cp {
 namespace ds {
 

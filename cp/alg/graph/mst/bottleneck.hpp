@@ -2,8 +2,8 @@
 #include "../../../ds/edge/weight.hpp"
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_ALG_GRAPH_SHORTEST_PATH_BOTTLENECK
-#define CP_ALG_GRAPH_SHORTEST_PATH_BOTTLENECK
+#ifndef CP_ALG_GRAPH_MST_BOTTLENECK
+#define CP_ALG_GRAPH_MST_BOTTLENECK
 
 namespace cp { 
 namespace alg {
@@ -42,4 +42,4 @@ std::vector<typename Edge::value_type> bottleneck(const ds::graph<Edge>& g, int 
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GRAPH_SHORTEST_PATH_BOTTLENECK
+#endif // CP_ALG_GRAPH_MST_BOTTLENECK

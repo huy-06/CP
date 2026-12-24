@@ -2,8 +2,8 @@
 #include <type_traits>
 #include <utility>
 
-#ifndef CP_DS_LAMBDA
-#define CP_DS_LAMBDA
+#ifndef CP_DS_EXT_LAMBDA
+#define CP_DS_EXT_LAMBDA
 namespace cp {
 
 namespace internal {

@@ -3,8 +3,8 @@
 #include <algorithm>
 #include "../../../traits/monoid.hpp"
 
-#ifndef CP_DS_PERSISTENT_SEGMENT_TREE
-#define CP_DS_PERSISTENT_SEGMENT_TREE
+#ifndef CP_DS_QUERY_SEG_PERSISTENT_SEGMENT_TREE
+#define CP_DS_QUERY_SEG_PERSISTENT_SEGMENT_TREE
 namespace cp {
 namespace ds {
 

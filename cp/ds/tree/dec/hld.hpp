@@ -1,7 +1,7 @@
 #include "../base/tree.hpp"
 
-#ifndef CP_DS_TREE_HLD
-#define CP_DS_TREE_HLD
+#ifndef CP_DS_TREE_DEC_HLD
+#define CP_DS_TREE_DEC_HLD
 
 namespace cp {
 namespace ds {
@@ -411,4 +411,4 @@ private:
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_TREE_HLD
+#endif // CP_DS_TREE_DEC_HLD

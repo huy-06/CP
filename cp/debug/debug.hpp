@@ -3,8 +3,8 @@
 #include <source_location>
 #include "../ds/ext/formatter.hpp"
 
-#ifndef CP_DEBUG
-#define CP_DEBUG
+#ifndef CP_DEBUG_DEBUG
+#define CP_DEBUG_DEBUG
 namespace cp {
 namespace internal {
 

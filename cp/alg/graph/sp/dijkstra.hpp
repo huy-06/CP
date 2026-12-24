@@ -2,8 +2,8 @@
 #include "../../../ds/edge/weight.hpp"
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_ALG_GRAPH_SHORTEST_PATH_DIJKSTRA
-#define CP_ALG_GRAPH_SHORTEST_PATH_DIJKSTRA
+#ifndef CP_ALG_GRAPH_SP_DIJKSTRA
+#define CP_ALG_GRAPH_SP_DIJKSTRA
 
 namespace cp {
 namespace alg {
@@ -44,4 +44,4 @@ std::pair<std::vector<typename Edge::value_type>, std::vector<int>> dijkstra(con
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GRAPH_SHORTEST_PATH_DIJKSTRA
+#endif // CP_ALG_GRAPH_SP_DIJKSTRA

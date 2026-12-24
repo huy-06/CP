@@ -1,8 +1,8 @@
 #include <tuple>
 #include "../ext/formatter.hpp"
 
-#ifndef CP_DS_RECORD
-#define CP_DS_RECORD
+#ifndef CP_DS_EXT_RECORD
+#define CP_DS_EXT_RECORD
 namespace cp {
 
 namespace ds {

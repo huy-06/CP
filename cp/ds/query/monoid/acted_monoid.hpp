@@ -1,7 +1,7 @@
 #include <limits>
 
-#ifndef CP_DS_QUERY_ACTED_MONOID
-#define CP_DS_QUERY_ACTED_MONOID
+#ifndef CP_DS_QUERY_MONOID_ACTED_MONOID
+#define CP_DS_QUERY_MONOID_ACTED_MONOID
 namespace cp {
 namespace ds {
 /**

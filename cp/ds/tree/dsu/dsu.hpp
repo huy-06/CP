@@ -4,8 +4,8 @@
 #include <optional>
 #include <utility>
 
-#ifndef CP_DS_TREE_DSU
-#define CP_DS_TREE_DSU
+#ifndef CP_DS_TREE_DSU_DSU
+#define CP_DS_TREE_DSU_DSU
 
 namespace cp {
 namespace ds {
@@ -102,4 +102,4 @@ private:
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_TREE_DSU
+#endif // CP_DS_TREE_DSU_DSU

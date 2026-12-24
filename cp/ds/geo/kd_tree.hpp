@@ -4,8 +4,8 @@
 #include <utility>
 #include "../../alg/geo/distance.hpp"
 
-#ifndef CP_DS_KD_TREE
-#define CP_DS_KD_TREE
+#ifndef CP_DS_GEO_KD_TREE
+#define CP_DS_GEO_KD_TREE
 
 namespace cp {
 namespace ds {
@@ -153,4 +153,4 @@ private:
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_KD_TREE
+#endif // CP_DS_GEO_KD_TREE

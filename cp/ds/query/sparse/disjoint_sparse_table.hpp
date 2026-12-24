@@ -4,8 +4,8 @@
 #include <cassert>
 #include "../../../traits/monoid.hpp"
 
-#ifndef CP_DS_DISJOINT_SPARSE_TABLE
-#define CP_DS_DISJOINT_SPARSE_TABLE
+#ifndef CP_DS_QUERY_SPARSE_DISJOINT_SPARSE_TABLE
+#define CP_DS_QUERY_SPARSE_DISJOINT_SPARSE_TABLE
 namespace cp {
 namespace ds {
 

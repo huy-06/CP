@@ -1,8 +1,8 @@
 #include <iostream>
 #include <compare>
 
-#ifndef CP_DS_GRAPH_EDGE_BASE
-#define CP_DS_GRAPH_EDGE_BASE
+#ifndef CP_DS_EDGE_EDGE
+#define CP_DS_EDGE_EDGE
 
 namespace cp {
 namespace ds {
@@ -27,4 +27,4 @@ struct edge {
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_GRAPH_EDGE_BASE
+#endif // CP_DS_EDGE_EDGE

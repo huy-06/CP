@@ -2,8 +2,8 @@
 #include <string>
 #include <algorithm>
 
-#ifndef CP_ALG_BITMASK
-#define CP_ALG_BITMASK
+#ifndef CP_ALG_BIT_BITMASK
+#define CP_ALG_BIT_BITMASK
 namespace cp {
 namespace alg {
 namespace bit {

@@ -1,5 +1,5 @@
-#ifndef CP_ALG_BIT_CEIL
-#define CP_ALG_BIT_CEIL
+#ifndef CP_ALG_BIT_BIT_CEIL
+#define CP_ALG_BIT_BIT_CEIL
 namespace cp {
 
 namespace internal {

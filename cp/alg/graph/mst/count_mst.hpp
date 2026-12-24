@@ -2,8 +2,8 @@
 #include "../../../ds/tree/dsu/dsu.hpp"
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_ALG_GRAPH_COUNT_MST
-#define CP_ALG_GRAPH_COUNT_MST
+#ifndef CP_ALG_GRAPH_MST_COUNT_MST
+#define CP_ALG_GRAPH_MST_COUNT_MST
 
 namespace cp {
 namespace alg {
@@ -159,4 +159,4 @@ ModType count_mst(const ds::graph<Edge>& g, ModType mod = 1'000'000'007) {
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GRAPH_COUNT_MST
+#endif // CP_ALG_GRAPH_MST_COUNT_MST

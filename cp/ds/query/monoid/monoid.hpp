@@ -3,8 +3,8 @@
 #include "../../../traits/group.hpp"
 #include "../../../traits/is_modint.hpp"
 
-#ifndef CP_DS_QUERY_MONOID
-#define CP_DS_QUERY_MONOID
+#ifndef CP_DS_QUERY_MONOID_MONOID
+#define CP_DS_QUERY_MONOID_MONOID
 namespace cp {
 namespace ds {
 /**

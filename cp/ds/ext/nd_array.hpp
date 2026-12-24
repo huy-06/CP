@@ -2,8 +2,8 @@
 #include <cassert>
 #include "../ext/formatter.hpp"
 
-#ifndef CP_DS_ND_ARRAY
-#define CP_DS_ND_ARRAY
+#ifndef CP_DS_EXT_ND_ARRAY
+#define CP_DS_EXT_ND_ARRAY
 namespace cp {
 namespace ds {
 

@@ -1,7 +1,7 @@
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_ALG_GRAPH_SHORTEST_PATH_BFS
-#define CP_ALG_GRAPH_SHORTEST_PATH_BFS
+#ifndef CP_ALG_GRAPH_SP_BFS
+#define CP_ALG_GRAPH_SP_BFS
 
 namespace cp {
 namespace alg {
@@ -35,4 +35,4 @@ std::pair<std::vector<int>, std::vector<int>> bfs(const ds::graph<Edge>& g, int 
 } // namespace alg
 } // namespace cp
 
-#endif // CP_ALG_GRAPH_SHORTEST_PATH_BFS
+#endif // CP_ALG_GRAPH_SP_BFS

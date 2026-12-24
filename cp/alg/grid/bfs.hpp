@@ -6,8 +6,8 @@
 #include "../../cst/direction.hpp"
 #include "../utils/trace_path.hpp"
 
-#ifndef CP_ALG_SP_GRID_BFS
-#define CP_ALG_SP_GRID_BFS
+#ifndef CP_ALG_GRID_BFS
+#define CP_ALG_GRID_BFS
 namespace cp {
 namespace alg {
 

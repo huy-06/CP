@@ -1,7 +1,7 @@
 #include "../../../ds/graph/graph.hpp"
 
-#ifndef CP_GRAPH_CYCLE_DETECTION
-#define CP_GRAPH_CYCLE_DETECTION
+#ifndef CP_ALG_GRAPH_CYCLE_CYCLE_DETECTION
+#define CP_ALG_GRAPH_CYCLE_CYCLE_DETECTION
 
 namespace cp {
 namespace alg {
@@ -305,4 +305,4 @@ inline std::vector<std::vector<int>> find_cycles_functional_graph(const std::vec
 } // namespace alg
 } // namespace cp
 
-#endif // CP_GRAPH_CYCLE_DETECTION
+#endif // CP_ALG_GRAPH_CYCLE_CYCLE_DETECTION

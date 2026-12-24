@@ -1,7 +1,7 @@
 #include "hld.hpp"
 
-#ifndef CP_DS_TREE_VIRTUAL_TREE
-#define CP_DS_TREE_VIRTUAL_TREE
+#ifndef CP_DS_TREE_DEC_VIRTUAL_TREE
+#define CP_DS_TREE_DEC_VIRTUAL_TREE
 
 namespace cp {
 namespace ds {
@@ -140,4 +140,4 @@ private:
 } // namespace ds
 } // namespace cp
 
-#endif // CP_DS_TREE_VIRTUAL_TREE
+#endif // CP_DS_TREE_DEC_VIRTUAL_TREE

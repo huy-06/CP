@@ -1,7 +1,7 @@
 #include "map.hpp"
 
-#ifndef CP_DS_TREE_SET
-#define CP_DS_TREE_SET
+#ifndef CP_DS_TREE_BST_SET
+#define CP_DS_TREE_BST_SET
 namespace cp {
 namespace ds {
 

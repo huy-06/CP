@@ -2,8 +2,8 @@
 #include <cassert>
 #include "../../../traits/monoid.hpp"
 
-#ifndef CP_DS_QUERY_SEGMENT_TREE_2D
-#define CP_DS_QUERY_SEGMENT_TREE_2D
+#ifndef CP_DS_QUERY_SEG_SEGMENT_TREE_2D
+#define CP_DS_QUERY_SEG_SEGMENT_TREE_2D
 namespace cp {
 namespace ds {
 

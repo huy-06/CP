@@ -4,8 +4,8 @@
 #include <queue>
 #include "../../cst/direction.hpp"
 
-#ifndef CP_ALG_SP_GRID_BFS_MULTI_SOURCE
-#define CP_ALG_SP_GRID_BFS_MULTI_SOURCE
+#ifndef CP_ALG_GRID_BFS_MULTI_SOURCE
+#define CP_ALG_GRID_BFS_MULTI_SOURCE
 namespace cp {
 namespace alg {
 
