@@ -4,15 +4,15 @@
 #include <optional>
 #include <utility>
 
-#ifndef CP_DS_TREE_DSU_DSU
-#define CP_DS_TREE_DSU_DSU
+#ifndef CP_DS_TREE_DSU_DISJOINT_SET_UNION
+#define CP_DS_TREE_DSU_DISJOINT_SET_UNION
 
 namespace cp {
 namespace ds {
 
-class dsu {
+class disjoint_set_union {
 public:
-    explicit dsu(int n = 0) : n(n), comps(n), f(n, -1) {}
+    explicit disjoint_set_union(int n = 0) : n(n), comps(n), f(n, -1) {}
 
     /**
      * @brief Gộp hai thành phần chứa `a` và `b` (Union by Size).

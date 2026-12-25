@@ -1,27 +1,27 @@
 #include "../base/tree.hpp"
 
-#ifndef CP_DS_TREE_DEC_HLD
-#define CP_DS_TREE_DEC_HLD
+#ifndef CP_DS_TREE_DEC_HEAVY_LIGHT_DECOMPOSITION
+#define CP_DS_TREE_DEC_HEAVY_LIGHT_DECOMPOSITION
 
 namespace cp {
 namespace ds {
 
 template <typename Edge>
-class hld : public tree<Edge> {
+class heavy_light_decomposition : public tree<Edge> {
 public:
     using edge_type = Edge;
     using tree<edge_type>::num_vertices;
     using tree<edge_type>::adj;
 
-    explicit hld(int n = 0, int root = 0) : tree<Edge>(n, root) {
+    explicit heavy_light_decomposition(int n = 0, int root = 0) : tree<Edge>(n, root) {
         init(n, root);
     }
 
-    explicit hld(const graph<edge_type>& g, int root = 0) : tree<Edge>(g, root) {
+    explicit heavy_light_decomposition(const graph<edge_type>& g, int root = 0) : tree<Edge>(g, root) {
         init(g, root);
     }
 
-    explicit hld(const tree<edge_type>& tr, int root = 0) : tree<Edge>(tr, root) {
+    explicit heavy_light_decomposition(const tree<edge_type>& tr, int root = 0) : tree<Edge>(tr, root) {
         init(tr, root);
     }
 

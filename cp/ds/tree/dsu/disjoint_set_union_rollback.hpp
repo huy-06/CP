@@ -4,15 +4,15 @@
 #include <optional>
 #include <utility>
 
-#ifndef CP_DS_TREE_DSU_DSU_ROLLBACK
-#define CP_DS_TREE_DSU_DSU_ROLLBACK
+#ifndef CP_DS_TREE_DSU_DISJOINT_SET_UNION_ROLLBACK
+#define CP_DS_TREE_DSU_DISJOINT_SET_UNION_ROLLBACK
 
 namespace cp {
 namespace ds {
 
-class dsu_rollback {
+class disjoint_set_union_rollback {
 public:
-    explicit dsu_rollback(int n = 0) : n(n), comps(n), f(n, -1) {
+    explicit disjoint_set_union_rollback(int n = 0) : n(n), comps(n), f(n, -1) {
         history.reserve(n);
     }
 

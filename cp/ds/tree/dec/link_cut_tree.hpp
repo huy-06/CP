@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <cassert>
 
-#ifndef CP_DS_TREE_DEC_LCT
-#define CP_DS_TREE_DEC_LCT
+#ifndef CP_DS_TREE_DEC_LINK_CUT_TREE
+#define CP_DS_TREE_DEC_LINK_CUT_TREE
 
 namespace cp {
 namespace ds {
