@@ -12,8 +12,8 @@ class max_flow : public graph<Edge> {
 public:
     using edge_type       = Edge;
     using cap_type        = typename edge_type::cap_type;
-    using neighbors       = typename graph<edge_type>::neighbors;
-    using const_neighbors = typename graph<edge_type>::const_neighbors;
+    using edge_span       = typename graph<edge_type>::edge_span;
+    using const_edge_span = typename graph<edge_type>::const_edge_span;
 
     using graph<edge_type>::init;
     using graph<edge_type>::num_edges;

@@ -2,6 +2,7 @@
 #include <cassert>
 #include <algorithm>
 #include <span>
+#include <ranges>
 #include "../edge/edge.hpp"
 
 #ifndef CP_DS_GRAPH_GRAPH
@@ -14,8 +15,8 @@ template <typename Edge>
 class graph {
 public:
     using edge_type       = Edge;
-    using neighbors       = std::span<edge_type>;
-    using const_neighbors = std::span<const edge_type>;
+    using edge_span       = std::span<edge_type>;
+    using const_edge_span = std::span<const edge_type>;
 
     explicit graph(int n = 0, int m = 0) {
         init(n, m);
@@ -158,23 +159,29 @@ public:
         return outdeg(u);
     }
 
-    neighbors adj(int u) {
+    edge_span adj(int u) {
         assert(0 <= u && u < num_vertices());
         if (!built) build();
-        return neighbors(edge_list.data() + head[u], head[u + 1] - head[u]);
+        return edge_span(edge_list.data() + head[u], head[u + 1] - head[u]);
     }
 
-    const_neighbors adj(int u) const {
+    const_edge_span adj(int u) const {
         assert(0 <= u && u < num_vertices());
         if (!built) const_cast<graph*>(this)->build();
-        return const_neighbors(edge_list.data() + head[u], head[u + 1] - head[u]);
+        return const_edge_span(edge_list.data() + head[u], head[u + 1] - head[u]);
     }
 
-    neighbors operator[](int u) {
+    auto neighbors(int u) const {
+        return adj(u) | std::views::transform([](const edge_type& e) noexcept {
+            return e.to;
+        });
+    }
+
+    edge_span operator[](int u) {
         return adj(u);
     }
 
-    const_neighbors operator[](int u) const {
+    const_edge_span operator[](int u) const {
         return adj(u);
     }
 
@@ -260,7 +267,7 @@ public:
             stk.pop_back();
             ord.push_back(u);
 
-            const_neighbors nbrs = adj(u);
+            const_edge_span nbrs = adj(u);
             for (int i = static_cast<int>(nbrs.size()) - 1; i >= 0; --i) {
                 int v = nbrs[i].to;
                 if (!vis[v]) {
@@ -319,7 +326,7 @@ public:
                 stk.pop_back();
                 ord.push_back(u);
                 
-                const_neighbors nbrs = adj(u);
+                const_edge_span nbrs = adj(u);
                 for (int i = static_cast<int>(nbrs.size()) - 1; i >= 0; --i) {
                     int v = nbrs[i].to;
                     if (!vis[v]) {

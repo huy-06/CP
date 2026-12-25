@@ -55,7 +55,7 @@ public:
         return -f[leader(a)];
     }
 
-    [[nodiscard]] int num_comps() const noexcept {
+    [[nodiscard]] int num_components() const noexcept {
         return comps;
     }
 

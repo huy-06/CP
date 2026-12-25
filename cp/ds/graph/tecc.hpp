@@ -80,7 +80,7 @@ public:
                     }
                     frames.pop_back();
                     if (!frames.empty()) {
-                        int par = frames.back().u;
+                        int par = std::get<0>(frames.back());
                         low[par] = std::min(low[par], low[u]);
                     }
                 }

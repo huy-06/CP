@@ -9,7 +9,7 @@ namespace ds {
 /// @brief Cấu trúc Rolling Hash 1D hỗ trợ nối đoạn, lặp đoạn, sửa cục bộ và LCP/LCS trong O(log N).
 /// @tparam mint Kiểu số học modulo (mặc định: montgomery_modint<(1ULL << 61) - 1>).
 /// @tparam Tag  Tag phân biệt không gian cơ số (mặc định: 0).
-template <traits::modint mint = montgomery_modint<(1ULL << 61) - 1>, int Tag = 0>
+template <traits::modint mint = montgomery_modint<(1ULL << 61) - 1>, typename Tag = void>
 class basic_rolling_hash {
 public:
     using value_type = mint;

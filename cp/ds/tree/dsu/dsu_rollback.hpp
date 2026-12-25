@@ -12,7 +12,7 @@ namespace ds {
 
 class dsu_rollback {
 public:
-    explicit dsu_rollback(int n = 0) : n(n), comp(n), f(n, -1) {
+    explicit dsu_rollback(int n = 0) : n(n), comps(n), f(n, -1) {
         history.reserve(n);
     }
 
@@ -37,7 +37,7 @@ public:
 
         f[a] += f[b];
         f[b] = a;
-        --comp;
+        --comps;
         return std::pair{a, b};
     }
 
@@ -62,8 +62,8 @@ public:
         return -f[leader(a)];
     }
 
-    [[nodiscard]] int comps() const noexcept {
-        return comp;
+    [[nodiscard]] int num_components() const noexcept {
+        return comps;
     }
 
     [[nodiscard]] int time() const noexcept {
@@ -77,7 +77,7 @@ public:
 
         f[s.u] = s.fu;
         f[s.v] = s.fv;
-        ++comp;
+        ++comps;
     }
 
     void rollback(int t) {
@@ -114,7 +114,7 @@ public:
 
 private:
     int n = 0;
-    int comp = 0;
+    int comps = 0;
     std::vector<int> f;
 
     struct state {

@@ -672,10 +672,7 @@ inline parse_output parse_source(const std::string& src_content, const fs::path&
                             .skipped = skipped
                         });
                     } else if (norm == "SHOW-DEBUG" || norm == "SHOW-DBG" || norm == "DEBUG" || norm == "PRINT-DEBUG" || norm == "PRINT-DBG") {
-                        if (skipped) {
-                            config::show_debug = false;
-                            config::custom_debug_tokens = 0;
-                        } else {
+                        if (!skipped) {
                             config::show_debug = true;
                             std::string val = detail::strip_outer_quotes(raw_val);
                             if (val.empty() || detail::normalize_tag_name(val) == "ALL") {

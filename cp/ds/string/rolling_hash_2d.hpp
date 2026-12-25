@@ -56,11 +56,11 @@ public:
         _pref.assign(1, value_type(0));
     }
 
-    int rows() const noexcept {
+    [[nodiscard]] int num_rows() const noexcept {
         return _n;
     }
 
-    int cols() const noexcept {
+    [[nodiscard]] int num_cols() const noexcept {
         return _m;
     }
 
@@ -88,7 +88,7 @@ public:
         return rect(xs, ys, xe, ye);
     }
 
-    /// @brief Lấy hash của toàn bộ ma trận [0, rows) x [0, cols).
+    /// @brief Lấy hash của toàn bộ ma trận [0, num_rows) x [0, num_cols).
     value_type all() const {
         return rect(0, 0, _n, _m);
     }
