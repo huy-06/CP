@@ -13,8 +13,8 @@
 #include "../../../traits/make_unsigned.hpp"
 #include "../../../traits/type_traits.hpp"
 
-#ifndef CP_DS_MATH_TYPE_BIGINT
-#define CP_DS_MATH_TYPE_BIGINT
+#ifndef CP_DS_MATH_ARITH_BIGINT
+#define CP_DS_MATH_ARITH_BIGINT
 namespace cp {
 namespace ds {
 

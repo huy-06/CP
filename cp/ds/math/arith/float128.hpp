@@ -3,8 +3,8 @@
 #include "../../../alg/math/arith/float128_io.hpp"
 #include "../../../traits/is_float128.hpp"
 
-#ifndef CP_DS_MATH_TYPE_FLOAT128
-#define CP_DS_MATH_TYPE_FLOAT128
+#ifndef CP_DS_MATH_ARITH_FLOAT128
+#define CP_DS_MATH_ARITH_FLOAT128
 namespace cp {
 namespace ds {
 

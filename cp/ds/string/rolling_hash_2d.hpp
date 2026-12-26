@@ -1,4 +1,4 @@
-#include "../math/type/polyhash.hpp"
+#include "../math/algebra/polyhash.hpp"
 
 #ifndef CP_DS_STRING_ROLLING_HASH_2D
 #define CP_DS_STRING_ROLLING_HASH_2D

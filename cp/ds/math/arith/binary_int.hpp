@@ -4,8 +4,8 @@
 #include <vector>
 #include <stdexcept>
 
-#ifndef CP_DS_MATH_TYPE_BINARY_INT
-#define CP_DS_MATH_TYPE_BINARY_INT
+#ifndef CP_DS_MATH_ARITH_BINARY_INT
+#define CP_DS_MATH_ARITH_BINARY_INT
 namespace cp {
 namespace ds {
 

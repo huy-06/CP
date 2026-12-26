@@ -10,8 +10,8 @@
 #include "../../../alg/utils/random.hpp"
 #include "../mod/montgomery_modint.hpp"
 
-#ifndef CP_DS_MATH_TYPE_POLYHASH
-#define CP_DS_MATH_TYPE_POLYHASH
+#ifndef CP_DS_MATH_ALGEGRA_POLYHASH
+#define CP_DS_MATH_ALGEGRA_POLYHASH
 
 namespace cp {
 namespace ds {

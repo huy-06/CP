@@ -3,8 +3,8 @@
 #include <iomanip>
 #include "../../../traits/is_real.hpp"
 
-#ifndef CP_DS_MATH_TYPE_REAL
-#define CP_DS_MATH_TYPE_REAL
+#ifndef CP_DS_MATH_ARITH_REAL
+#define CP_DS_MATH_ARITH_REAL
 namespace cp {
 namespace ds {
 

@@ -14,8 +14,8 @@
 #include "../../../alg/math/num/continued_fraction.hpp"
 #include "../../../alg/math/num/euclid.hpp"
 
-#ifndef CP_DS_MATH_TYPE_FRACTION
-#define CP_DS_MATH_TYPE_FRACTION
+#ifndef CP_DS_MATH_ARITH_FRACTION
+#define CP_DS_MATH_ARITH_FRACTION
 
 namespace cp {
 namespace internal {

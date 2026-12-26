@@ -177,7 +177,7 @@ private:
     }
 };
 
-} // namespace cp
 } // namespace ds
+} // namespace cp
 
 #endif

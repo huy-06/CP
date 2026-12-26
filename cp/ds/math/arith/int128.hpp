@@ -2,8 +2,8 @@
 #include <iostream>
 #include "../../../traits/is_int128.hpp"
 
-#ifndef CP_DS_MATH_TYPE_INT128
-#define CP_DS_MATH_TYPE_INT128
+#ifndef CP_DS_MATH_ARITH_INT128
+#define CP_DS_MATH_ARITH_INT128
 namespace cp {
 namespace internal {
 
