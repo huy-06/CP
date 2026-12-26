@@ -47,8 +47,12 @@ template <typename Tp>
 requires std::is_arithmetic_v<std::remove_cvref_t<Tp>>
 constexpr int sign(const Tp& x) noexcept {
     using base_t = std::remove_cvref_t<Tp>;
-    if (x > base_t(0)) return 1;
-    if (x < base_t(0)) return -1;
+    if (x > base_t(0)) {
+        return 1;
+    }
+    if (x < base_t(0)) {
+        return -1;
+    }
     return 0;
 }
 
@@ -121,35 +125,55 @@ template <typename Tp>
 requires std::is_arithmetic_v<std::remove_cvref_t<Tp>>
 constexpr auto round(const Tp& x, int k) {
     using base_t = std::remove_cvref_t<Tp>;
+
     if constexpr (traits::is_integral<base_t>::value) {
         if (k >= 0 || sign(x) == 0) {
             return x;
         }
+
         auto ux = uabs(x);
-        using u_t = decltype(ux);
+        using uint_t = decltype(ux);
+
         for (int i = 0; i < -k - 1; ++i) {
-            ux /= u_t(10);
-            if (ux == u_t(0)) return base_t(0);
+            ux /= uint_t(10);
+            if (ux == uint_t(0)) {
+                return base_t(0);
+            }
         }
-        u_t rem = ux % u_t(10);
-        ux /= u_t(10);
-        if (rem >= u_t(5)) ux += u_t(1);
-        if (ux == u_t(0)) return base_t(0);
+
+        uint_t rem = ux % uint_t(10);
+
+        ux /= uint_t(10);
+        if (rem >= uint_t(5)) {
+            ux += uint_t(1);
+        }
+
+        if (ux == uint_t(0)) {
+            return base_t(0);
+        }
+
         for (int i = 0; i < -k; ++i) {
-            ux *= u_t(10);
+            ux *= uint_t(10);
         }
-        return (sign(x) < 0) ? static_cast<base_t>(u_t(0) - ux) : static_cast<base_t>(ux);
+
+        return sign(x) < 0 ? static_cast<base_t>(uint_t(0) - ux) : static_cast<base_t>(ux);
     } else {
         if (k == 0) {
             return round(x);
         }
+
         if (!std::isfinite(x) || x == base_t(0)) {
             return x;
         }
+
         auto scale = pow(base_t(10), abs(k));
-        if (k > 0 && (std::isinf(scale) || !std::isfinite(x * scale))) return x;
-        if (k < 0 && std::isinf(scale)) return std::copysign(base_t(0), x);
-        return (k > 0) ? (round(x * scale) / scale) : (round(x / scale) * scale);
+        if (k > 0 && (std::isinf(scale) || !std::isfinite(x * scale))) {
+            return x;
+        }
+        if (k < 0 && std::isinf(scale)) {
+            return std::copysign(base_t(0), x);
+        }
+        return k > 0 ? round(x * scale) / scale : round(x / scale) * scale;
     }
 }
 

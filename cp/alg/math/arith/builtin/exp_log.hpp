@@ -47,18 +47,18 @@ constexpr auto log(const T1& a, const T2& b) {
  * @brief Phần nguyên dưới `floor(log_a(b))`.
  */
 template <typename T1, typename T2>
-constexpr int log_floor(T1 a_in, T2 b_in) requires (std::integral<T1> && std::integral<T2>) {
+constexpr int log_floor(T1 a, T2 b) requires (std::integral<T1> && std::integral<T2>) {
     using com_t = std::common_type_t<T1, T2>;
-    com_t a = static_cast<com_t>(a_in);
-    com_t b = static_cast<com_t>(b_in);
+    com_t x = static_cast<com_t>(a);
+    com_t y = static_cast<com_t>(b);
 
-    if (a <= 1 || b <= 0) {
+    if (x <= 1 || y <= 0) {
         return 0;
     }
 
     int res = 0;
-    while (b >= a) {
-        b /= a;
+    while (y >= x) {
+        y /= x;
         res++;
     }
     return res;
@@ -68,27 +68,27 @@ constexpr int log_floor(T1 a_in, T2 b_in) requires (std::integral<T1> && std::in
  * @brief Phần nguyên trên `ceil(log_a(b))`.
  */
 template <typename T1, typename T2>
-constexpr int log_ceil(T1 a_in, T2 b_in) requires (std::integral<T1> && std::integral<T2>) {
+constexpr int log_ceil(T1 a, T2 b) requires (std::integral<T1> && std::integral<T2>) {
     using com_t = std::common_type_t<T1, T2>;
-    com_t a = static_cast<com_t>(a_in);
-    com_t b = static_cast<com_t>(b_in);
+    com_t x = static_cast<com_t>(a);
+    com_t y = static_cast<com_t>(b);
 
-    if (a <= 1 || b <= 0) {
+    if (x <= 1 || y <= 0) {
         return 0;
     }
 
     int res = 0;
     bool is_exact = true;
 
-    while (b >= a) {
-        if (b % a != 0) {
+    while (y >= x) {
+        if (y % x != 0) {
             is_exact = false;
         }
-        b /= a;
+        y /= x;
         res++;
     }
 
-    if (b > 1) {
+    if (y > 1) {
         is_exact = false;
     }
 

@@ -5,8 +5,10 @@
 namespace cp {
 
 namespace internal {
+
 template <typename Tp>
 class base128;
+
 } // namespace internal
 
 namespace traits {
@@ -37,5 +39,6 @@ struct make_unsigned<internal::base128<Tp>> {
 };
 
 } // namespace traits
+
 } // namespace cp
 #endif

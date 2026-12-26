@@ -55,15 +55,26 @@ inline ds::bigint round(const ds::bigint& x, int k) {
     if (k >= 0 || x.sign() == 0) {
         return x;
     }
+
     ds::bigint ux = abs(x);
     for (int i = 0; i < -k - 1; ++i) {
         ux /= 10;
-        if (ux.sign() == 0) return ds::bigint(0);
+        if (ux.sign() == 0) {
+            return ds::bigint(0);
+        }
     }
+
     int rem = ux % 10;
+
     ux /= 10;
-    if (rem >= 5) ++ux;
-    if (ux.sign() == 0) return ds::bigint(0);
+    if (rem >= 5) {
+        ++ux;
+    }
+
+    if (ux.sign() == 0) {
+        return ds::bigint(0);
+    }
+
     for (int i = 0; i < -k; ++i) {
         ux *= 10;
     }
@@ -104,6 +115,7 @@ inline ds::bigint sqrt(const ds::bigint& x) {
     } else {
         double top_val = (static_cast<double>(d.back()) + 1.0) * ds::bigint::base;
         long long top = static_cast<long long>(std::sqrt(top_val)) + 1;
+
         if (top >= ds::bigint::base) {
             g.assign(k + 1, 0);
             g.back() = 1;
@@ -115,6 +127,7 @@ inline ds::bigint sqrt(const ds::bigint& x) {
 
     ds::bigint cur = ds::bigint::raw(1, std::move(g));
     ds::bigint nxt = (cur + x / cur) / 2;
+    
     while (nxt < cur) {
         cur = std::move(nxt);
         nxt = (cur + x / cur) / 2;

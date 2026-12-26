@@ -78,52 +78,91 @@ constexpr ds::fraction<T1> pow(const ds::fraction<T1>& base, const ds::fraction<
 
 template <typename Tp>
 constexpr ds::fraction<Tp> floor(const ds::fraction<Tp>& x) {
-    if (x.den() == Tp(0)) return x;
+    if (x.den() == Tp(0)) {
+        return x;
+    }
+
     Tp q = x.num() / x.den();
     Tp r = x.num() - q * x.den();
-    if (r < Tp(0)) q -= Tp(1);
+
+    if (r < Tp(0)) {
+        q -= Tp(1);
+    }
+
     return ds::fraction<Tp>(q);
 }
 
 template <typename Tp>
 constexpr ds::fraction<Tp> ceil(const ds::fraction<Tp>& x) {
-    if (x.den() == Tp(0)) return x;
+    if (x.den() == Tp(0)) {
+        return x;
+    }
+
     Tp q = x.num() / x.den();
     Tp r = x.num() - q * x.den();
-    if (r > Tp(0)) q += Tp(1);
+
+    if (r > Tp(0)) {
+        q += Tp(1);
+    }
+
     return ds::fraction<Tp>(q);
 }
 
 template <typename Tp>
 constexpr ds::fraction<Tp> round(const ds::fraction<Tp>& x) {
-    if (x.den() == Tp(0)) return x;
+    if (x.den() == Tp(0)) {
+        return x;
+    }
+
     bool neg = x.num() < Tp(0);
     Tp q = x.num() / x.den();
     Tp r = x.num() - q * x.den();
-    if (neg) { q = -q; r = -r; }
-    if (r >= x.den() - r) q += Tp(1);
+
+    if (neg) { 
+        q = -q; 
+        r = -r;
+    }
+
+    if (r >= x.den() - r) {
+        q += Tp(1);
+    }
+
     return ds::fraction<Tp>(neg ? -q : q);
 }
 
 template <typename Tp>
 constexpr ds::fraction<Tp> round(const ds::fraction<Tp>& x, int k) {
-    if (k == 0) return round(x);
+    if (k == 0) {
+        return round(x);
+    }
+
     auto scale = pow(ds::fraction<Tp>(10), abs(k));
-    return (k > 0) ? (round(x * scale) / scale) : (round(x / scale) * scale);
+    return k > 0 ? round(x * scale) / scale : round(x / scale) * scale;
 }
 
 template <typename Tp>
 constexpr ds::fraction<Tp> sqrt(const ds::fraction<Tp>& x) {
-    if (isnan(x)) return ds::fraction<Tp>::nan();
-    if constexpr (traits::is_signed_int<Tp>::value || traits::is_int128_v<Tp> || traits::is_bigint_v<Tp>) {
-        if (x.num() < Tp(0)) return ds::fraction<Tp>::nan();
+    if (isnan(x)) {
+        return ds::fraction<Tp>::nan();
     }
-    if (x.num() == Tp(0) || x.den() == Tp(0)) return x;
+
+    if constexpr (traits::is_signed_int<Tp>::value || traits::is_int128_v<Tp> || traits::is_bigint_v<Tp>) {
+        if (x.num() < Tp(0)) {
+            return ds::fraction<Tp>::nan();
+        }
+    }
+
+    if (x.num() == Tp(0) || x.den() == Tp(0)) {
+        return x;
+    }
+
     auto sn = isqrt(x.num());
     auto sd = isqrt(x.den());
+
     if (sn * sn == x.num() && sd * sd == x.den()) {
         return ds::fraction<Tp>(sn, sd);
     }
+    
     return ds::fraction<Tp>::from_float(std::sqrt(static_cast<long double>(x)));
 }
 

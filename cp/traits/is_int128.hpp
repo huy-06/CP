@@ -6,8 +6,10 @@
 namespace cp {
 
 namespace internal {
+
 template <typename Tp>
 class base128;
+
 } // namespace internal
 
 namespace traits {
@@ -33,5 +35,6 @@ template <typename Tp>
 concept uint128 = is_uint128_v<std::remove_cvref_t<Tp>>;
 
 } // namespace traits
+
 } // namespace cp
 #endif

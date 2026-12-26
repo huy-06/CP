@@ -86,8 +86,12 @@ constexpr ds::uint128 uabs(const ds::uint128& x) noexcept {
 }
 
 constexpr int sign(const ds::int128& x) noexcept {
-    if (x > ds::int128(0)) return 1;
-    if (x < ds::int128(0)) return -1;
+    if (x > ds::int128(0)) {
+        return 1;
+    }
+    if (x < ds::int128(0)) {
+        return -1;
+    }
     return 0;
 }
 
@@ -133,11 +137,18 @@ constexpr Tp isqrt(const Tp& n) {
     if (n <= Tp(1)) {
         return n < Tp(0) ? Tp(0) : n;
     }
+
     auto v = n.val();
     auto r = static_cast<decltype(v)>(std::sqrt(static_cast<long double>(v)));
-    if (r <= 0) r = 1;
-    while (r > v / r) --r;
-    while (r < v / (r + 1)) ++r;
+    if (r <= 0) {
+        r = 1;
+    }
+    while (r > v / r) {
+        --r;
+    }
+    while (r < v / (r + 1)) {
+        ++r;
+    }
     return Tp(r);
 }
 
