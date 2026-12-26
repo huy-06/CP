@@ -120,8 +120,15 @@ inline int run_stress(const fs::path& sol_exe,
             std::cout << style::color_black << "input:" << style::reset << "\n";
             diff::print_preview(current_in, style::color_white, config::get_in_tokens());
             if (config::show_debug && !sol_res.error_output.empty()) {
-                std::cout << style::color_black << "sol debug:" << style::reset << "\n";
+                std::cout << style::color_black << ((!has_brute && !has_checker) ? "debug:" : "sol debug:") << style::reset << "\n";
                 diff::print_debug(sol_res.error_output);
+            }
+            if (!sol_res.output.empty()) {
+                std::cout << style::color_black << ((!has_brute && !has_checker) ? "output:" : "actual:") << style::reset << "\n";
+                diff::print_preview(sol_res.output, (!has_brute && !has_checker) ? "\x1b[36m" : nullptr, config::get_actual_tokens());
+            }
+            if (!has_brute && !has_checker) {
+                std::cout << style::color_black << "done: " << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s" << style::color_white << "]" << style::reset << "\n";
             }
             return 1;
         }
@@ -141,8 +148,15 @@ inline int run_stress(const fs::path& sol_exe,
             std::cout << style::color_black << "input:" << style::reset << "\n";
             diff::print_preview(current_in, style::color_white, config::get_in_tokens());
             if (config::show_debug && !sol_res.error_output.empty()) {
-                std::cout << style::color_black << "sol debug:" << style::reset << "\n";
+                std::cout << style::color_black << ((!has_brute && !has_checker) ? "debug:" : "sol debug:") << style::reset << "\n";
                 diff::print_debug(sol_res.error_output);
+            }
+            if (!sol_res.output.empty()) {
+                std::cout << style::color_black << ((!has_brute && !has_checker) ? "output:" : "actual:") << style::reset << "\n";
+                diff::print_preview(sol_res.output, (!has_brute && !has_checker) ? "\x1b[36m" : nullptr, config::get_actual_tokens());
+            }
+            if (!has_brute && !has_checker) {
+                std::cout << style::color_black << "done: " << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s" << style::color_white << "]" << style::reset << "\n";
             }
             return 1;
         }
@@ -274,9 +288,24 @@ inline int run_stress(const fs::path& sol_exe,
                           << style::color_green << "ac " << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s" << style::color_white << "]" << style::reset << "\n";
             }
         } else {
-            // Run only mode (chỉ kiểm tra crash / TLE) -> in "ok"
+            // Run only mode (chạy và in input/debug/output giống [RUN ONLY])
             std::cout << style::color_white << "test " << style::color_blue << iter << style::color_white << ": "
-                      << style::color_green << "ok " << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s" << style::color_white << "]" << style::reset << "\n";
+                      << style::color_green << "ok" << style::reset << "\n";
+
+            std::cout << style::color_black << "input:" << style::reset << "\n";
+            diff::print_preview(current_in, style::color_white, config::get_in_tokens());
+
+            if (config::show_debug && !sol_res.error_output.empty()) {
+                std::cout << style::color_black << "debug:" << style::reset << "\n";
+                diff::print_debug(sol_res.error_output);
+            }
+
+            if (!sol_res.output.empty()) {
+                std::cout << style::color_black << "output:" << style::reset << "\n";
+                diff::print_preview(sol_res.output, "\x1b[36m", config::get_out_tokens());
+            }
+
+            std::cout << style::color_black << "done: " << style::color_white << "[" << style::color_yellow << std::fixed << std::setprecision(3) << sol_res.time_taken << "s" << style::color_white << "]" << style::reset << "\n";
         }
 
         iter++;

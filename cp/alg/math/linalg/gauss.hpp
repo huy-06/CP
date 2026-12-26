@@ -4,7 +4,8 @@
 #include <utility>
 #include <vector>
 
-#include "../arith/arithmetic.hpp"
+#include "../arith/builtin/arith.hpp"
+#include "../arith/types/modint.hpp"
 #include "../../../ds/math/linalg/matrix.hpp"
 
 #ifndef CP_ALG_MATH_LINALG_GAUSS

@@ -2,15 +2,14 @@
 #include <charconv>
 #include <cmath>
 #include <cstddef>
-#include <iostream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <type_traits>
 
-#ifndef CP_ALG_MATH_ARITH_EXPR_EVAL
-#define CP_ALG_MATH_ARITH_EXPR_EVAL
+#ifndef CP_ALG_MATH_ARITH_TOOLS_EXPR_EVAL
+#define CP_ALG_MATH_ARITH_TOOLS_EXPR_EVAL
 
 namespace cp {
 

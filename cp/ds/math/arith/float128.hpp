@@ -1,6 +1,6 @@
 #include <string>
 #include <iostream>
-#include "../../../alg/math/arith/float128_io.hpp"
+#include <sstream>
 #include "../../../traits/is_float128.hpp"
 
 #ifndef CP_DS_MATH_ARITH_FLOAT128
@@ -13,7 +13,9 @@ public:
     constexpr float128() : value(0.0) {}
     
     template <typename Tp>
-    constexpr float128(Tp v) : value(v) {}
+    requires std::is_arithmetic_v<Tp> || std::is_same_v<Tp, __float128> ||
+             std::is_same_v<Tp, __int128> || std::is_same_v<Tp, unsigned __int128>
+    constexpr float128(Tp v) : value(static_cast<__float128>(v)) {}
 
     constexpr float128(const char* s) : value(0.0) {
         if (!s || *s == '\0') return;
@@ -62,6 +64,10 @@ public:
         }
 
         if (is_neg) value = -value;
+    }
+
+    constexpr explicit operator __float128() const {
+        return value;
     }
 
     constexpr explicit operator double() const { 
@@ -156,9 +162,12 @@ public:
         return lhs.value >= rhs.value;
     }
 
-    friend std::ostream& operator<<(std::ostream& os, const float128& num) {
+     friend std::ostream& operator<<(std::ostream& os, const float128& num) {
         __float128 v = num.value;
-        
+
+        if (v != v) return os << "nan";
+        if (v - v != 0) return os << (v < 0 ? "-inf" : "inf");
+
         if (v >= 3.4e38 || v <= -3.4e38) {
             return os << static_cast<double>(v);
         }
@@ -167,16 +176,16 @@ public:
             os << '-';
             v = -v;
         }
-        
+
         int prec = os.precision();
-        
+
         __float128 round_adder = 0.5;
         for (int i = 0; i < prec; ++i) round_adder /= 10.0;
         v += round_adder;
-        
+
         unsigned __int128 int_part = (unsigned __int128)v;
         __float128 frac_part = v - (__float128)int_part;
-        
+
         if (int_part == 0) {
             os << '0';
         } else {
@@ -188,7 +197,7 @@ public:
             std::reverse(s_int.begin(), s_int.end());
             os << s_int;
         }
-        
+
         if (prec > 0 || (os.flags() & std::ios::showpoint)) {
             os << '.';
             for (int i = 0; i < prec; ++i) {
@@ -202,13 +211,18 @@ public:
         }
         return os;
     }
-
     friend std::istream& operator>>(std::istream& is, float128& num) {
         std::string s;
         if (is >> s) num = float128(s.c_str());
         return is;
     }
 
+    std::string to_string(int precision = 6) const {
+        std::ostringstream oss;
+        oss.precision(precision);
+        oss << *this;
+        return oss.str();
+    }
 
 private:
     __float128 value;    

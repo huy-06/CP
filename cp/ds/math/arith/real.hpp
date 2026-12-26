@@ -8,11 +8,7 @@
 namespace cp {
 namespace ds {
 
-#if __cplusplus >= 202002L
 template <auto EPS>
-#else
-template <long double EPS>
-#endif
 class real {
 public:
     using value_type = std::decay_t<decltype(EPS)>;
@@ -199,11 +195,7 @@ private:
 
 namespace traits {
 
-#if __cplusplus >= 202002L
 template <auto EPS>
-#else
-template <long double EPS>
-#endif
 inline constexpr bool is_real_v<ds::real<EPS>> = true;
 
 } // namespace traits

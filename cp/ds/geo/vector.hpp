@@ -1,7 +1,7 @@
 #include <iostream>
-#include "../../alg/math/arith/arithmetic.hpp"
-#include "../../alg/math/arith/root.hpp"
-#include "../../alg/math/arith/trigonometry.hpp"
+#include "../../alg/math/arith/builtin/arith.hpp"
+#include "../../alg/math/arith/builtin/root.hpp"
+#include "../../alg/math/arith/builtin/trig.hpp"
 
 #ifndef CP_DS_GEO_VECTOR
 #define CP_DS_GEO_VECTOR

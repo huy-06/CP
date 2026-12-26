@@ -2,45 +2,37 @@
 #include <concepts>
 #include <type_traits>
 
-#include "../../../traits/is_fraction.hpp"
-#include "../../../traits/is_real.hpp"
-
-#ifndef CP_ALG_MATH_ARITH_LOG
-#define CP_ALG_MATH_ARITH_LOG
+#ifndef CP_ALG_MATH_ARITH_BUILTIN_EXP_LOG
+#define CP_ALG_MATH_ARITH_BUILTIN_EXP_LOG
 namespace cp {
 namespace alg {
 namespace math {
 
 /**
+ * @brief Hàm mũ tự nhiên `e^x`.
+ */
+template <typename Tp>
+requires std::is_arithmetic_v<std::remove_cvref_t<Tp>>
+constexpr auto exp(const Tp& x) {
+    return std::exp(x);
+}
+
+/**
  * @brief Logarit tự nhiên `ln(x)`.
  */
 template <typename Tp>
+requires std::is_arithmetic_v<std::remove_cvref_t<Tp>>
 constexpr auto log(const Tp& x) {
-    if constexpr (traits::fraction<Tp>) {
-        return Tp::from_float(std::log(static_cast<long double>(x)));
-    } else if constexpr (traits::real<Tp>) {
-        return Tp(std::log(x.val()));
-    } else if constexpr (std::is_arithmetic_v<Tp>) {
-        return std::log(x);
-    } else {
-        static_assert(!sizeof(Tp), "alg::math::log: unsupported type");
-    }
+    return std::log(x);
 }
 
 /**
  * @brief Logarit cơ số 10.
  */
 template <typename Tp>
+requires std::is_arithmetic_v<std::remove_cvref_t<Tp>>
 constexpr auto log10(const Tp& x) {
-    if constexpr (traits::fraction<Tp>) {
-        return Tp::from_float(std::log10(static_cast<long double>(x)));
-    } else if constexpr (traits::real<Tp>) {
-        return Tp(std::log10(x.val()));
-    } else if constexpr (std::is_arithmetic_v<Tp>) {
-        return std::log10(x);
-    } else {
-        static_assert(!sizeof(Tp), "alg::math::log10: unsupported type");
-    }
+    return std::log10(x);
 }
 
 /**
@@ -86,21 +78,21 @@ constexpr int log_ceil(T1 a_in, T2 b_in) requires (std::integral<T1> && std::int
     }
 
     int res = 0;
-    bool is_square = true;
+    bool is_exact = true;
 
     while (b >= a) {
         if (b % a != 0) {
-            is_square = false;
+            is_exact = false;
         }
         b /= a;
         res++;
     }
 
     if (b > 1) {
-        is_square = false;
+        is_exact = false;
     }
 
-    return is_square ? res : res + 1;
+    return is_exact ? res : res + 1;
 }
 
 } // namespace math

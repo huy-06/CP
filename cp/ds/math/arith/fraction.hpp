@@ -7,12 +7,16 @@
 #include <type_traits>
 #include <utility>
 
-#include "../../../alg/math/arith/arithmetic.hpp"
-#include "../../../alg/math/arith/classify.hpp"
-#include "../../../alg/math/arith/div_to_decimal.hpp"
-#include "../../../alg/math/arith/numeric_utils.hpp"
+#include "../../../alg/math/arith/builtin/arith.hpp"
+#include "../../../alg/math/arith/builtin/classify.hpp"
+#include "../../../alg/math/arith/builtin/utils.hpp"
+#include "../../../alg/math/arith/tools/div_to_decimal.hpp"
 #include "../../../alg/math/num/continued_fraction.hpp"
 #include "../../../alg/math/num/euclid.hpp"
+#include "../../../traits/is_bigint.hpp"
+#include "../../../traits/is_float128.hpp"
+#include "../../../traits/is_fraction.hpp"
+#include "../../../traits/is_int128.hpp"
 
 #ifndef CP_DS_MATH_ARITH_FRACTION
 #define CP_DS_MATH_ARITH_FRACTION
@@ -165,7 +169,7 @@ public:
     }
 
     constexpr explicit operator bool() const noexcept {
-        return !alg::math::isnan(*this) && x != Tp(0);
+        return !is_nan_f(*this) && x != Tp(0);
     }
 
     constexpr explicit operator Tp() const {
@@ -177,10 +181,10 @@ public:
     }
 
     explicit operator long double() const {
-        if (alg::math::isnan(*this)) {
+        if (is_nan_f(*this)) {
             return std::numeric_limits<long double>::quiet_NaN();
         }
-        if (alg::math::isinf(*this)) {
+        if (is_inf_f(*this)) {
             return alg::math::is_negative(x)
                 ? -std::numeric_limits<long double>::infinity()
                 : std::numeric_limits<long double>::infinity();
@@ -192,7 +196,7 @@ public:
     }
 
     constexpr fraction inv() const {
-        if (alg::math::isnan(*this)) {
+        if (is_nan_f(*this)) {
             return nan();
         }
         if (y == Tp(0)) {
@@ -208,7 +212,7 @@ public:
     }
 
     constexpr fraction abs() const {
-        if (alg::math::isnan(*this)) {
+        if (is_nan_f(*this)) {
             return nan();
         }
         if (alg::math::is_negative(x)) {
@@ -218,7 +222,7 @@ public:
     }
 
     fraction limit_denominator(const Tp& max_den = default_max_den()) const {
-        if (!alg::math::isfinite(*this)) {
+        if (!is_finite_f(*this)) {
             return *this;
         }
         Tp mden = (max_den < Tp(1)) ? Tp(1) : max_den;
@@ -235,7 +239,7 @@ public:
     template <typename Int>
     requires (traits::is_integral<Int>::value && !std::same_as<std::remove_cvref_t<Int>, bool>)
     constexpr fraction pow(Int exp) const {
-        if (alg::math::isnan(*this)) {
+        if (is_nan_f(*this)) {
             return nan();
         }
         if (exp == 0) {
@@ -252,7 +256,7 @@ public:
             }
         }
 
-        if (alg::math::isinf(*this)) {
+        if (is_inf_f(*this)) {
             return neg_exp ? fraction() : inf(alg::math::is_negative(x) && (e & 1U));
         }
         if (x == Tp(0)) {
@@ -274,10 +278,10 @@ public:
     }
 
     std::string to_decimal(int precision = 6, bool show_pos = false) const {
-        if (alg::math::isnan(*this)) {
+        if (is_nan_f(*this)) {
             return "nan";
         }
-        if (alg::math::isinf(*this)) {
+        if (is_inf_f(*this)) {
             return alg::math::is_negative(x) ? "-inf" : (show_pos ? "+inf" : "inf");
         }
         return alg::math::div_to_decimal(x, y, precision, show_pos);
@@ -288,7 +292,7 @@ public:
     }
 
     constexpr fraction operator-() const {
-        if (alg::math::isnan(*this) || x == Tp(0)) {
+        if (is_nan_f(*this) || x == Tp(0)) {
             return *this;
         }
         return raw(alg::math::negate(x), y);
@@ -304,10 +308,10 @@ public:
 
     constexpr fraction& operator*=(const fraction& rhs) {
         if (y == Tp(0) || rhs.y == Tp(0)) {
-            if (alg::math::isnan(*this) || alg::math::isnan(rhs) || x == Tp(0) || rhs.x == Tp(0)) {
+            if (is_nan_f(*this) || is_nan_f(rhs) || x == Tp(0) || rhs.x == Tp(0)) {
                 return *this = nan();
             }
-            return *this = inf(alg::math::sign(*this) * alg::math::sign(rhs) < 0);
+            return *this = inf(sign_f(*this) * sign_f(rhs) < 0);
         }
         if (x == Tp(0) || rhs.x == Tp(0)) {
             x = 0;
@@ -323,13 +327,13 @@ public:
 
     constexpr fraction& operator/=(const fraction& rhs) {
         if (y == Tp(0) || rhs.y == Tp(0)) {
-            if (alg::math::isnan(*this) || alg::math::isnan(rhs) || (y == Tp(0) && rhs.y == Tp(0))) {
+            if (is_nan_f(*this) || is_nan_f(rhs) || (y == Tp(0) && rhs.y == Tp(0))) {
                 return *this = nan();
             }
             if (y == Tp(0)) {
                 bool neg = (rhs.x == Tp(0))
-                    ? (alg::math::sign(*this) < 0)
-                    : (alg::math::sign(*this) * alg::math::sign(rhs) < 0);
+                    ? (sign_f(*this) < 0)
+                    : (sign_f(*this) * sign_f(rhs) < 0);
                 return *this = inf(neg);
             }
             x = 0;
@@ -337,7 +341,7 @@ public:
             return *this;
         }
         if (rhs.x == Tp(0)) {
-            return *this = (x == Tp(0)) ? nan() : inf(alg::math::sign(*this) < 0);
+            return *this = (x == Tp(0)) ? nan() : inf(sign_f(*this) < 0);
         }
         if (x == Tp(0)) {
             return *this;
@@ -393,11 +397,11 @@ public:
     }
 
     friend constexpr bool operator==(const fraction& lhs, const fraction& rhs) noexcept {
-        return !alg::math::isnan(lhs) && !alg::math::isnan(rhs) && lhs.x == rhs.x && lhs.y == rhs.y;
+        return !is_nan_f(lhs) && !is_nan_f(rhs) && lhs.x == rhs.x && lhs.y == rhs.y;
     }
 
     friend constexpr std::partial_ordering operator<=>(const fraction& lhs, const fraction& rhs) {
-        if (alg::math::isnan(lhs) || alg::math::isnan(rhs)) {
+        if (is_nan_f(lhs) || is_nan_f(rhs)) {
             return std::partial_ordering::unordered;
         }
 
@@ -415,8 +419,8 @@ public:
             return std::partial_ordering::equivalent;
         }
 
-        int ls = alg::math::sign(lhs);
-        int rs = alg::math::sign(rhs);
+        int ls = sign_f(lhs);
+        int rs = sign_f(rhs);
         if (ls != rs) {
             return ls < rs ? std::partial_ordering::less : std::partial_ordering::greater;
         }
@@ -466,6 +470,27 @@ public:
     }
 
 private:
+    static constexpr bool is_nan_f(const fraction& f) noexcept {
+        return f.y == Tp(0) && f.x == Tp(0);
+    }
+
+    static constexpr bool is_inf_f(const fraction& f) noexcept {
+        return f.y == Tp(0) && f.x != Tp(0);
+    }
+
+    static constexpr bool is_finite_f(const fraction& f) noexcept {
+        return f.y != Tp(0);
+    }
+
+    static constexpr int sign_f(const fraction& f) noexcept {
+        if (f.x == Tp(0)) return 0;
+        if constexpr (traits::is_signed_int<Tp>::value || traits::is_int128_v<Tp> || traits::is_bigint_v<Tp>) {
+            return f.x < Tp(0) ? -1 : 1;
+        } else {
+            return 1;
+        }
+    }
+
     Tp x;
     Tp y;
 
@@ -503,12 +528,12 @@ private:
     template <bool Add>
     constexpr fraction& add_sub(const fraction& rhs) {
         if (y == Tp(0) || rhs.y == Tp(0)) {
-            if (alg::math::isnan(*this) || alg::math::isnan(rhs)) {
+            if (is_nan_f(*this) || is_nan_f(rhs)) {
                 return *this = nan();
             }
             if (y == Tp(0) && rhs.y == Tp(0)) {
-                bool same = Add ? (alg::math::sign(*this) == alg::math::sign(rhs))
-                                : (alg::math::sign(*this) != alg::math::sign(rhs));
+                bool same = Add ? (sign_f(*this) == sign_f(rhs))
+                                : (sign_f(*this) != sign_f(rhs));
                 return same ? *this : (*this = nan());
             }
             return (y == Tp(0)) ? *this : (*this = (Add ? rhs : -rhs));

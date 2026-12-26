@@ -97,11 +97,7 @@ public:
     }
 
     constexpr int sign() const noexcept {
-        return is_zero() ? 0 : sgn;
-    }
-
-    constexpr bool is_zero() const noexcept {
-        return d.empty();
+        return d.empty() ? 0 : sgn;
     }
 
     const std::vector<int>& val() const noexcept {
@@ -109,7 +105,7 @@ public:
     }
 
     explicit constexpr operator bool() const noexcept {
-        return !is_zero();
+        return !d.empty();
     }
 
     template <typename Tp>
@@ -127,7 +123,7 @@ public:
     }
 
     std::string to_string() const {
-        if (is_zero()) 
+        if (d.empty()) 
             return "0";
 
         std::string s;
@@ -147,7 +143,7 @@ public:
     }
 
     bigint operator-() const noexcept {
-        return is_zero() ? *this : wrap(-sgn, d);
+        return d.empty() ? *this : wrap(-sgn, d);
     }
 
     bigint& operator+=(const bigint& rhs) {
@@ -188,7 +184,7 @@ public:
     }
 
     bigint& operator*=(const bigint& rhs) {
-        if (is_zero() || rhs.is_zero()) 
+        if (d.empty() || rhs.d.empty()) 
             return *this = 0;
 
         auto split = [](const std::vector<int>& v) {
@@ -236,7 +232,7 @@ public:
     template <typename Tp>
     requires (traits::is_integral<Tp>::value)
     bigint& operator*=(Tp rhs) {
-        if (rhs == 0 || is_zero()) 
+        if (rhs == 0 || d.empty()) 
             return *this = 0;
 
         using uint_t = traits::make_unsigned_t<Tp>;
@@ -275,7 +271,7 @@ public:
     bigint& operator/=(Tp rhs) {
         if (rhs == 0) 
             throw std::runtime_error("Division by zero");
-        if (is_zero()) 
+        if (d.empty()) 
             return *this;
 
         using uint_t = traits::make_unsigned_t<Tp>;
@@ -339,9 +335,9 @@ public:
     }
 
     static std::pair<bigint, bigint> div_mod(const bigint& lhs, const bigint& rhs) {
-        if (rhs.is_zero()) 
+        if (rhs.d.empty()) 
             throw std::runtime_error("Division by zero");
-        if (lhs.is_zero()) 
+        if (lhs.d.empty()) 
             return {bigint(0), bigint(0)};
 
         bigint a = wrap(1, lhs.d);
@@ -379,7 +375,7 @@ public:
             bigint t = wrap(1, std::vector<int>(a.d.begin() + sh, a.d.end()));
             bigint dq = t * iv;
             dq.shr(2 * k);
-            if (dq.is_zero()) 
+            if (dq.d.empty()) 
                 dq = 1;
 
             bigint p = dq * b;
@@ -401,7 +397,7 @@ public:
 
         bigint r = a / norm;
         r.sgn = lhs.sgn;
-        if (r.is_zero()) 
+        if (r.d.empty()) 
             r.sgn = 1;
         return {q, r};
     }
@@ -472,7 +468,7 @@ public:
     }
 
     friend bool operator==(const bigint& lhs, const bigint& rhs) {
-        if (lhs.is_zero() && rhs.is_zero()) 
+        if (lhs.d.empty() && rhs.d.empty()) 
             return true;
         return lhs.sgn == rhs.sgn && lhs.d == rhs.d;
     }
@@ -484,7 +480,7 @@ public:
     friend bool operator<(const bigint& lhs, const bigint& rhs) {
         if (lhs.sgn != rhs.sgn) 
             return lhs.sgn < rhs.sgn;
-        if (lhs.is_zero() && rhs.is_zero()) 
+        if (lhs.d.empty() && rhs.d.empty()) 
             return false;
         int c = lhs.cmp(rhs);
         return lhs.sgn > 0 ? c < 0 : c > 0;
@@ -558,12 +554,12 @@ private:
     }
 
     void shl(int k) {
-        if (k > 0 && !is_zero()) 
+        if (k > 0 && !d.empty()) 
             d.insert(d.begin(), k, 0);
     }
 
     void shr(int k) {
-        if (k <= 0 || is_zero()) 
+        if (k <= 0 || d.empty()) 
             return;
         if (k >= static_cast<int>(d.size())) {
             d.clear();
@@ -608,11 +604,11 @@ private:
         bigint pr = nx * (*this);
         if (pr > p) {
             bigint df = pr - p;
-            while (!df.is_zero() && df >= *this) {
+            while (!df.d.empty() && df >= *this) {
                 df -= *this;
                 --nx;
             }
-            if (!df.is_zero()) 
+            if (!df.d.empty()) 
                 --nx;
         } else {
             bigint df = p - pr;
@@ -684,7 +680,7 @@ private:
         a.trim();
         bigint r = a / norm;
         r.sgn = lhs.sgn;
-        if (r.is_zero()) 
+        if (r.d.empty()) 
             r.sgn = 1;
         return {q, r};
     }
