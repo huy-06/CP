@@ -33,7 +33,7 @@ std::vector<Tp> to_continued_fraction_real(long double x, Tp limit_q) {
     Tp q_prev = 1, q_curr = 0;
 
     while (true) {
-        Tp a = static_cast<Tp>(std::floor(x + 1e-12L));
+        Tp a = static_cast<Tp>(std::floor(x + 1E-12L));
         Tp q_next = a * q_curr + q_prev;
 
         if (q_next > limit_q) {
@@ -48,7 +48,7 @@ std::vector<Tp> to_continued_fraction_real(long double x, Tp limit_q) {
         q_prev = q_curr;
         q_curr = q_next;
 
-        if (std::abs(x - a) < 1e-12L) {
+        if (std::abs(x - a) < 1E-12L) {
             break;
         }
         x = 1.0L / (x - a);
@@ -132,31 +132,24 @@ constexpr std::partial_ordering cmp_fraction_cf(Tp a, Tp b, Tp c, Tp d) {
 
 /// @brief Tìm phân số xấp xỉ gần nhất của số thực không âm x với mẫu số <= max_den (kèm giới hạn max_val).
 template <typename Tp, typename ToLd, typename FromLd>
-std::pair<Tp, Tp> approx_fraction(
-    long double x,
-    const Tp& max_den,
-    bool has_bound,
-    const Tp& max_val,
-    ToLd to_ld,
-    FromLd from_ld
-) {
-    const long double ld_mden = to_ld(max_den);
-    const long double ld_bound = has_bound ? to_ld(max_val) : 1e300L;
-    constexpr long double stop_eps = 1e-18L;
+std::pair<Tp, Tp> approx_fraction(long double x, const Tp& max_den, bool has_bound, const Tp& max_val, ToLd to_long_double, FromLd from_long_double) {
+    const long double ld_mxden = to_long_double(max_den);
+    const long double ld_bound = has_bound ? to_long_double(max_val) : 1E300L;
+    constexpr long double stop_eps = 1E-18L;
 
     Tp p0 = 0, q0 = 1;
     Tp p1 = 1, q1 = 0;
     long double cf = x;
 
-    auto chon_tot_nhat = [&](const Tp& np, const Tp& nq) -> std::pair<Tp, Tp> {
+    auto pick_best = [&](const Tp& np, const Tp& nq) -> std::pair<Tp, Tp> {
         if (nq == Tp(0)) {
             return {p1, q1};
         }
         if (q1 == Tp(0)) {
             return {np, nq};
         }
-        long double err1 = std::abs(to_ld(p1) / to_ld(q1) - x);
-        long double err2 = std::abs(to_ld(np) / to_ld(nq) - x);
+        long double err1 = std::abs(to_long_double(p1) / to_long_double(q1) - x);
+        long double err2 = std::abs(to_long_double(np) / to_long_double(nq) - x);
         return err2 <= err1 ? std::pair<Tp, Tp>{np, nq} : std::pair<Tp, Tp>{p1, q1};
     };
 
@@ -174,17 +167,17 @@ std::pair<Tp, Tp> approx_fraction(
             k_lim = std::min(k_lim, (max_val - p0) / p1);
         }
 
-        if ((has_bound && af > ld_bound) || af > ld_mden) {
+        if ((has_bound && af > ld_bound) || af > ld_mxden) {
             if (k_lim > Tp(0)) {
-                return chon_tot_nhat(p0 + k_lim * p1, q0 + k_lim * q1);
+                return pick_best(p0 + k_lim * p1, q0 + k_lim * q1);
             }
             return {p1, q1};
         }
 
-        Tp a = from_ld(af);
+        Tp a = from_long_double(af);
         if ((q1 > Tp(0) || (has_bound && p1 > Tp(0))) && a > k_lim) {
             if (k_lim > Tp(0)) {
-                return chon_tot_nhat(p0 + k_lim * p1, q0 + k_lim * q1);
+                return pick_best(p0 + k_lim * p1, q0 + k_lim * q1);
             }
             return {p1, q1};
         }
@@ -200,7 +193,7 @@ std::pair<Tp, Tp> approx_fraction(
         if (rem <= stop_eps) {
             break;
         }
-        if (std::abs(to_ld(p1) / to_ld(q1) - x) <= stop_eps * (x > 1.0L ? x : 1.0L)) {
+        if (std::abs(to_long_double(p1) / to_long_double(q1) - x) <= stop_eps * (x > 1.0L ? x : 1.0L)) {
             break;
         }
         cf = 1.0L / rem;
@@ -250,13 +243,15 @@ std::pair<Tp, Tp> limit_denominator(const Tp& n_in, const Tp& d_in, const Tp& ma
     Tp b2_d = q1;
 
     // So sánh |b2 - n_in/d_in| <= |b1 - n_in/d_in| bằng nhân chéo (dùng make_wider_t khi có).
-    using W = traits::make_wider_t<Tp>;
-    W d1 = static_cast<W>(b1_n) * static_cast<W>(d_in) - static_cast<W>(n_in) * static_cast<W>(b1_d);
-    W d2 = static_cast<W>(b2_n) * static_cast<W>(d_in) - static_cast<W>(n_in) * static_cast<W>(b2_d);
-    if (d1 < W(0)) d1 = -d1;
-    if (d2 < W(0)) d2 = -d2;
+    using wide_t = traits::make_wider_t<Tp>;
+    wide_t lhs1 = static_cast<wide_t>(b1_n) * static_cast<wide_t>(d_in);
+    wide_t rhs1 = static_cast<wide_t>(n_in) * static_cast<wide_t>(b1_d);
+    wide_t d1 = lhs1 >= rhs1 ? lhs1 - rhs1 : rhs1 - lhs1;
+    wide_t lhs2 = static_cast<wide_t>(b2_n) * static_cast<wide_t>(d_in);
+    wide_t rhs2 = static_cast<wide_t>(n_in) * static_cast<wide_t>(b2_d);
+    wide_t d2 = lhs2 >= rhs2 ? lhs2 - rhs2 : rhs2 - lhs2;
 
-    if (cmp_fraction_cf(d2, static_cast<W>(b2_d), d1, static_cast<W>(b1_d)) != std::partial_ordering::greater) {
+    if (cmp_fraction_cf(d2, static_cast<wide_t>(b2_d), d1, static_cast<wide_t>(b1_d)) != std::partial_ordering::greater) {
         return {b2_n, b2_d};
     }
     return {b1_n, b1_d};

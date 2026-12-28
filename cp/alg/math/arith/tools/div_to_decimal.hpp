@@ -3,7 +3,7 @@
 
 #include "../builtin/arith.hpp"
 #include "../builtin/utils.hpp"
-#include "../../../../traits/is_bigint.hpp"
+#include "../../../../traits/num_traits.hpp"
 
 #ifndef CP_ALG_MATH_ARITH_TOOLS_DIV_TO_DECIMAL
 #define CP_ALG_MATH_ARITH_TOOLS_DIV_TO_DECIMAL
@@ -13,6 +13,7 @@ namespace math {
 
 /**
  * @brief Chia nguyên dài `num / den` ra chuỗi thập phân chính xác `precision` chữ số.
+ * Hỗ trợ kiểu nguyên built-in, `__int128`, `ds::int128`, `ds::uint128`, và `ds::bigint`.
  */
 template <typename Tp>
 std::string div_to_decimal(const Tp& num, const Tp& den, int precision = 6, bool show_pos = false) {
@@ -66,7 +67,18 @@ std::string div_to_decimal(const Tp& num, const Tp& den, int precision = 6, bool
         frac.push_back(static_cast<char>('0' + mul10_div(rem)));
     }
 
-    if (rem >= ay - rem) {
+    uint_t diff = ay - rem;
+    bool round_up = false;
+    if (rem > diff) {
+        round_up = true;
+    } else if (rem == diff) {
+        if (precision > 0) {
+            round_up = ((frac.back() - '0') & 1) != 0;
+        } else {
+            round_up = (int_part % uint_t(2)) != uint_t(0);
+        }
+    }
+    if (round_up) {
         bool carry = true;
         for (int i = precision - 1; i >= 0 && carry; --i) {
             if (frac[i] == '9') {

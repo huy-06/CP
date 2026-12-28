@@ -22,8 +22,8 @@ constexpr int sign(const ds::fraction<Tp>& x) noexcept {
     if (x.num() == Tp(0)) {
         return 0;
     }
-    if constexpr (traits::is_signed_int<Tp>::value || traits::is_int128_v<Tp> || traits::is_bigint_v<Tp>) {
-        return x.num() < Tp(0) ? -1 : 1;
+    if constexpr (traits::is_signed_int_like_v<Tp>) {
+        return is_negative(x.num()) ? -1 : 1;
     } else {
         return 1;
     }
@@ -83,12 +83,12 @@ constexpr ds::fraction<Tp> floor(const ds::fraction<Tp>& x) {
     }
 
     Tp q = x.num() / x.den();
-    Tp r = x.num() - q * x.den();
-
-    if (r < Tp(0)) {
-        q -= Tp(1);
+    if constexpr (traits::is_signed_int_like_v<Tp>) {
+        Tp r = x.num() - q * x.den();
+        if (is_negative(r)) {
+            q -= Tp(1);
+        }
     }
-
     return ds::fraction<Tp>(q);
 }
 
@@ -100,11 +100,9 @@ constexpr ds::fraction<Tp> ceil(const ds::fraction<Tp>& x) {
 
     Tp q = x.num() / x.den();
     Tp r = x.num() - q * x.den();
-
-    if (r > Tp(0)) {
+    if (r != Tp(0) && !is_negative(r)) {
         q += Tp(1);
     }
-
     return ds::fraction<Tp>(q);
 }
 
@@ -114,20 +112,27 @@ constexpr ds::fraction<Tp> round(const ds::fraction<Tp>& x) {
         return x;
     }
 
-    bool neg = x.num() < Tp(0);
+    bool neg = false;
     Tp q = x.num() / x.den();
     Tp r = x.num() - q * x.den();
 
-    if (neg) { 
-        q = -q; 
-        r = -r;
+    if constexpr (traits::is_signed_int_like_v<Tp>) {
+        neg = is_negative(x.num());
+        if (neg) {
+            q = negate(q);
+            r = negate(r);
+        }
     }
 
     if (r >= x.den() - r) {
         q += Tp(1);
     }
 
-    return ds::fraction<Tp>(neg ? -q : q);
+    if constexpr (traits::is_signed_int_like_v<Tp>) {
+        return ds::fraction<Tp>(neg ? negate(q) : q);
+    } else {
+        return ds::fraction<Tp>(q);
+    }
 }
 
 template <typename Tp>
@@ -146,8 +151,8 @@ constexpr ds::fraction<Tp> sqrt(const ds::fraction<Tp>& x) {
         return ds::fraction<Tp>::nan();
     }
 
-    if constexpr (traits::is_signed_int<Tp>::value || traits::is_int128_v<Tp> || traits::is_bigint_v<Tp>) {
-        if (x.num() < Tp(0)) {
+    if constexpr (traits::is_signed_int_like_v<Tp>) {
+        if (is_negative(x.num())) {
             return ds::fraction<Tp>::nan();
         }
     }
@@ -162,7 +167,7 @@ constexpr ds::fraction<Tp> sqrt(const ds::fraction<Tp>& x) {
     if (sn * sn == x.num() && sd * sd == x.den()) {
         return ds::fraction<Tp>(sn, sd);
     }
-    
+
     return ds::fraction<Tp>::from_float(std::sqrt(static_cast<long double>(x)));
 }
 

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 
 #include "../../../../ds/math/arith/int128.hpp"
 #include "../../../../traits/is_int128.hpp"
@@ -52,16 +53,6 @@ inline std::string to_string(__int128 value) {
     std::string str = to_string(u);
     if (negative) str.insert(str.begin(), '-');
     return str;
-}
-
-template <typename Tp>
-requires (std::same_as<std::remove_cvref_t<Tp>, __int128> || std::same_as<std::remove_cvref_t<Tp>, unsigned __int128>)
-constexpr Tp max_positive() noexcept {
-    if constexpr (std::same_as<std::remove_cvref_t<Tp>, __int128>) {
-        return static_cast<__int128>((~static_cast<unsigned __int128>(0)) >> 1);
-    } else {
-        return ~static_cast<unsigned __int128>(0);
-    }
 }
 #endif
 

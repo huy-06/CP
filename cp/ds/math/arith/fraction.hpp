@@ -1,70 +1,29 @@
+#include <cctype>
 #include <cmath>
 #include <compare>
-#include <iomanip>
+#include <cstdio>
 #include <iostream>
 #include <limits>
 #include <string>
-#include <type_traits>
-#include <utility>
 
-#include "../../../alg/math/arith/builtin/arith.hpp"
-#include "../../../alg/math/arith/builtin/classify.hpp"
-#include "../../../alg/math/arith/builtin/utils.hpp"
 #include "../../../alg/math/arith/tools/div_to_decimal.hpp"
+#include "../../../alg/math/arith/tools/parse_int.hpp"
 #include "../../../alg/math/num/continued_fraction.hpp"
 #include "../../../alg/math/num/euclid.hpp"
-#include "../../../traits/is_bigint.hpp"
-#include "../../../traits/is_float128.hpp"
 #include "../../../traits/is_fraction.hpp"
-#include "../../../traits/is_int128.hpp"
 
 #ifndef CP_DS_MATH_ARITH_FRACTION
 #define CP_DS_MATH_ARITH_FRACTION
-
 namespace cp {
-namespace internal {
-
-template <typename Tp>
-inline constexpr bool is_fraction_int_v =
-    !std::same_as<std::remove_cvref_t<Tp>, bool> &&
-    (traits::is_integral<std::remove_cvref_t<Tp>>::value ||
-     traits::is_int128_v<std::remove_cvref_t<Tp>> ||
-     traits::is_uint128_v<std::remove_cvref_t<Tp>> ||
-     traits::is_bigint_v<std::remove_cvref_t<Tp>>);
-
-template <typename Tp>
-inline constexpr bool is_fraction_float_v =
-    std::is_floating_point_v<std::remove_cvref_t<Tp>> ||
-    traits::is_float128_v<std::remove_cvref_t<Tp>>
-#ifdef __SIZEOF_FLOAT128__
-    || std::is_same_v<std::remove_cvref_t<Tp>, __float128>
-#endif
-    ;
-
-template <typename Tp>
-constexpr Tp default_max_den() {
-    if constexpr (traits::is_bigint_v<Tp> || sizeof(Tp) > 8) {
-        return static_cast<Tp>(1000000000000000LL);
-    } else if constexpr (sizeof(Tp) <= 2) {
-        return static_cast<Tp>(100);
-    } else if constexpr (sizeof(Tp) <= 4) {
-        return static_cast<Tp>(30000);
-    } else {
-        return static_cast<Tp>(1000000000LL);
-    }
-}
-
-} // namespace internal
-
 namespace ds {
 
 /**
- * @brief Lớp phân số tối giản `x / y`, thay thế số thực với hỗ trợ `inf`, `-inf`, `nan`.
- * @tparam Tp Kiểu số nguyên lưu tử và mẫu (mặc định `long long`, hỗ trợ `__int128`, `int128`, `bigint`).
+ * @brief Lớp phân số tối giản `x / y`, hỗ trợ `inf`, `-inf`, `nan`.
+ * @tparam Tp Kiểu `int_like` lưu tử và mẫu (mặc định `long long`).
  */
 template <typename Tp = long long>
 class fraction {
-    static_assert(internal::is_fraction_int_v<Tp>, "fraction<Tp> requires an integer-like type");
+    static_assert(traits::is_int_like_v<Tp>, "fraction<Tp> requires an integer-like type");
 
 public:
     using value_type = Tp;
@@ -72,7 +31,7 @@ public:
     constexpr fraction() noexcept : x(0), y(1) {}
 
     template <typename U>
-    requires (internal::is_fraction_int_v<U> && std::is_constructible_v<Tp, const U&>)
+    requires (traits::is_int_like_v<U> && std::is_constructible_v<Tp, const U&>)
     constexpr fraction(const U& n) : x(static_cast<Tp>(n)), y(1) {}
 
     constexpr fraction(const Tp& n, const Tp& d) : x(n), y(d) {
@@ -80,7 +39,7 @@ public:
     }
 
     template <typename N, typename D>
-    requires (internal::is_fraction_int_v<N> && internal::is_fraction_int_v<D> &&
+    requires (traits::is_int_like_v<N> && traits::is_int_like_v<D> &&
               std::is_constructible_v<Tp, const N&> && std::is_constructible_v<Tp, const D&> &&
               !(std::same_as<std::remove_cvref_t<N>, Tp> && std::same_as<std::remove_cvref_t<D>, Tp>))
     constexpr fraction(const N& n, const D& d) : x(static_cast<Tp>(n)), y(static_cast<Tp>(d)) {
@@ -88,7 +47,7 @@ public:
     }
 
     template <typename U>
-    requires (internal::is_fraction_int_v<U> && !std::same_as<std::remove_cvref_t<U>, Tp> &&
+    requires (traits::is_int_like_v<U> && !std::same_as<std::remove_cvref_t<U>, Tp> &&
               std::is_constructible_v<Tp, const U&>)
     constexpr explicit fraction(const fraction<U>& other)
         : x(static_cast<Tp>(other.num())), y(static_cast<Tp>(other.den())) {
@@ -96,14 +55,22 @@ public:
     }
 
     template <typename F>
-    requires internal::is_fraction_float_v<F>
+    requires traits::is_float_like_v<F>
     explicit(traits::is_float128_v<std::remove_cvref_t<F>>)
     fraction(const F& value, const Tp& max_den = default_max_den()) {
         *this = from_float(value, max_den);
     }
 
-    static constexpr Tp default_max_den() {
-        return internal::default_max_den<Tp>();
+    static constexpr Tp default_max_den() noexcept {
+        if constexpr (traits::is_bigint_v<Tp> || sizeof(Tp) > 8) {
+            return static_cast<Tp>(1000000000000000LL);
+        } else if constexpr (sizeof(Tp) <= 2) {
+            return static_cast<Tp>(100);
+        } else if constexpr (sizeof(Tp) <= 4) {
+            return static_cast<Tp>(30000);
+        } else {
+            return static_cast<Tp>(1000000000LL);
+        }
     }
 
     static constexpr fraction nan() noexcept {
@@ -115,9 +82,9 @@ public:
     }
 
     template <typename F>
-    requires internal::is_fraction_float_v<F>
+    requires traits::is_float_like_v<F>
     static fraction from_float(const F& value, const Tp& max_den = default_max_den()) {
-        long double v = alg::math::to_long_double(value);
+        long double v = static_cast<long double>(value);
         if (std::isnan(v)) {
             return nan();
         }
@@ -128,20 +95,26 @@ public:
             return fraction();
         }
 
-        bool is_neg = v < 0;
-        if (is_neg) {
-            v = -v;
-        }
+        bool neg = v < 0;
+        if (neg) v = -v;
 
         constexpr bool has_bound = !traits::is_bigint_v<Tp>;
-        Tp bound = has_bound ? alg::math::max_positive<Tp>() : Tp(0);
-        if (has_bound && v > alg::math::to_long_double(bound)) {
-            return inf(is_neg);
+        Tp bound(0);
+        if constexpr (has_bound) {
+            bound = alg::math::max_positive<Tp>();
+            if (v > alg::math::to_long_double(bound)) {
+                return inf(neg);
+            }
         }
 
         Tp mden = (max_den < Tp(1)) ? Tp(1) : max_den;
-        auto from_ld = [](long double a) -> Tp {
+        auto from_long_double = [](long double a) -> Tp {
             if constexpr (traits::is_bigint_v<Tp>) {
+                char buf[64];
+                int len = std::snprintf(buf, sizeof(buf), "%.0Lf", std::floor(a));
+                if (len > 0 && static_cast<std::size_t>(len) < sizeof(buf)) {
+                    return Tp(std::string(buf, static_cast<std::size_t>(len)));
+                }
                 return Tp(std::to_string(static_cast<unsigned long long>(a)));
             } else if constexpr (traits::is_int128_v<Tp>) {
                 return Tp(static_cast<__int128>(a));
@@ -155,12 +128,12 @@ public:
         auto [p, q] = alg::math::approx_fraction(
             v, mden, has_bound, bound,
             [](const Tp& t) { return alg::math::to_long_double(t); },
-            from_ld
+            from_long_double
         );
-        return fraction(is_neg ? alg::math::negate(p) : p, q);
+        return fraction(neg ? alg::math::negate(p) : p, q);
     }
 
-    constexpr const Tp& num() const noexcept {
+    constexpr const Tp& num() const noexcept { 
         return x;
     }
 
@@ -205,24 +178,20 @@ public:
         if (x == Tp(0)) {
             return inf(false);
         }
-        if (alg::math::is_negative(x)) {
-            return raw(alg::math::negate(y), alg::math::negate(x));
-        }
-        return raw(y, x);
+        return alg::math::is_negative(x)
+            ? raw(alg::math::negate(y), alg::math::negate(x))
+            : raw(y, x);
     }
 
     constexpr fraction abs() const {
         if (is_nan_f(*this)) {
             return nan();
         }
-        if (alg::math::is_negative(x)) {
-            return raw(alg::math::negate(x), y);
-        }
-        return *this;
+        return alg::math::is_negative(x) ? raw(alg::math::negate(x), y) : *this;
     }
 
     fraction limit_denominator(const Tp& max_den = default_max_den()) const {
-        if (!is_finite_f(*this)) {
+        if (y == Tp(0)) {
             return *this;
         }
         Tp mden = (max_den < Tp(1)) ? Tp(1) : max_den;
@@ -230,10 +199,10 @@ public:
             return *this;
         }
 
-        bool is_neg = alg::math::is_negative(x);
-        Tp ax = is_neg ? alg::math::negate(x) : x;
+        bool neg = alg::math::is_negative(x);
+        Tp ax = neg ? alg::math::negate(x) : x;
         auto [p, q] = alg::math::limit_denominator(ax, y, mden);
-        return fraction(is_neg ? alg::math::negate(p) : p, q);
+        return fraction(neg ? alg::math::negate(p) : p, q);
     }
 
     template <typename Int>
@@ -252,14 +221,14 @@ public:
         if constexpr (traits::is_signed_int<Int>::value) {
             if (exp < 0) {
                 neg_exp = true;
-                e = static_cast<uint_t>(0) - e;
+                e = uint_t(0) - e;
             }
         }
 
         if (is_inf_f(*this)) {
             return neg_exp ? fraction() : inf(alg::math::is_negative(x) && (e & 1U));
         }
-        if (x == Tp(0)) {
+        if (x == Tp(0)){
             return neg_exp ? inf(false) : fraction();
         }
 
@@ -298,7 +267,7 @@ public:
         return raw(alg::math::negate(x), y);
     }
 
-    constexpr fraction& operator+=(const fraction& rhs) {
+    constexpr fraction& operator+=(const fraction& rhs) { 
         return add_sub<true>(rhs);
     }
 
@@ -331,9 +300,7 @@ public:
                 return *this = nan();
             }
             if (y == Tp(0)) {
-                bool neg = (rhs.x == Tp(0))
-                    ? (sign_f(*this) < 0)
-                    : (sign_f(*this) * sign_f(rhs) < 0);
+                bool neg = (rhs.x == Tp(0)) ? (sign_f(*this) < 0) : (sign_f(*this) * sign_f(rhs) < 0);
                 return *this = inf(neg);
             }
             x = 0;
@@ -343,9 +310,7 @@ public:
         if (rhs.x == Tp(0)) {
             return *this = (x == Tp(0)) ? nan() : inf(sign_f(*this) < 0);
         }
-        if (x == Tp(0)) {
-            return *this;
-        }
+        if (x == Tp(0)) return *this;
 
         Tp rn = rhs.y;
         Tp rd = rhs.x;
@@ -361,26 +326,26 @@ public:
     }
 
     constexpr fraction& operator++() {
-        return *this += Tp(1);
-    }
-
-    constexpr fraction operator++(int) {
-        fraction tmp = *this;
-        ++(*this);
-        return tmp;
+        return *this += fraction(Tp(1));
     }
 
     constexpr fraction& operator--() {
-        return *this -= Tp(1);
+        return *this -= fraction(Tp(1));
+    }
+
+    constexpr fraction operator++(int) {
+        fraction old = *this;
+        ++(*this);
+        return old;
     }
 
     constexpr fraction operator--(int) {
-        fraction tmp = *this;
+        fraction old = *this;
         --(*this);
-        return tmp;
+        return old;
     }
 
-    friend constexpr fraction operator+(fraction lhs, const fraction& rhs) {
+    friend constexpr fraction operator+(fraction lhs, const fraction& rhs) { 
         return lhs += rhs;
     }
 
@@ -445,9 +410,9 @@ public:
                 alg::math::uabs(rhs.x), alg::math::uabs(rhs.y)
             );
             if (ls < 0) {
-                if (ord == std::partial_ordering::less) {
+                if (ord == std::partial_ordering::less) {{
                     return std::partial_ordering::greater;
-                }
+                }}
                 if (ord == std::partial_ordering::greater) {
                     return std::partial_ordering::less;
                 }
@@ -457,10 +422,39 @@ public:
     }
 
     friend std::istream& operator>>(std::istream& is, fraction& f) {
-        long double value = 0;
-        if (is >> value) {
-            f = from_float(value);
+        std::string s;
+        if (!(is >> s)) {
+            return is;
         }
+
+        std::string low = s;
+        for (char& c : low) {
+            c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        }
+        if (low == "nan" || low == "-nan" || low == "+nan") {
+            f = nan();
+            return is;
+        }
+        if (low == "inf" || low == "+inf" || low == "infinity" || low == "+infinity") {
+            f = inf(false);
+            return is;
+        }
+        if (low == "-inf" || low == "-infinity") {
+            f = inf(true);
+            return is;
+        }
+
+        std::size_t slash = s.find('/');
+        if (slash != std::string::npos) {
+            f = fraction(alg::math::parse_int<Tp>(s.substr(0, slash)),
+                         alg::math::parse_int<Tp>(s.substr(slash + 1)));
+            return is;
+        }
+        if (s.find('.') != std::string::npos || s.find('e') != std::string::npos || s.find('E') != std::string::npos) {
+            f = from_float(std::stold(s));
+            return is;
+        }
+        f = fraction(alg::math::parse_int<Tp>(s));
         return is;
     }
 
@@ -478,21 +472,10 @@ private:
         return f.y == Tp(0) && f.x != Tp(0);
     }
 
-    static constexpr bool is_finite_f(const fraction& f) noexcept {
-        return f.y != Tp(0);
-    }
-
     static constexpr int sign_f(const fraction& f) noexcept {
         if (f.x == Tp(0)) return 0;
-        if constexpr (traits::is_signed_int<Tp>::value || traits::is_int128_v<Tp> || traits::is_bigint_v<Tp>) {
-            return f.x < Tp(0) ? -1 : 1;
-        } else {
-            return 1;
-        }
+        return alg::math::is_negative(f.x) ? -1 : 1;
     }
-
-    Tp x;
-    Tp y;
 
     static constexpr fraction raw(Tp n, Tp d) noexcept {
         fraction f;
@@ -503,9 +486,7 @@ private:
 
     constexpr void normalize() {
         if (y == Tp(0)) {
-            if (x != Tp(0)) {
-                x = alg::math::is_negative(x) ? Tp(-1) : Tp(1);
-            }
+            if (x != Tp(0)) x = alg::math::is_negative(x) ? Tp(-1) : Tp(1);
             return;
         }
         if (x == Tp(0)) {
@@ -586,16 +567,11 @@ private:
         y = static_cast<Tp>(a * (static_cast<wide_t>(rhs.y) / g2));
         return *this;
     }
+
+    Tp x;
+    Tp y;
 };
 
 } // namespace ds
-
-namespace traits {
-
-template <typename Tp>
-inline constexpr bool is_fraction_v<ds::fraction<Tp>> = true;
-
-} // namespace traits
-
 } // namespace cp
 #endif
