@@ -9,7 +9,6 @@
 #include <vector>
 
 #include "../../../alg/math/poly/ntt.hpp"
-#include "../../../traits/is_bigint.hpp"
 #include "../../../traits/make_unsigned.hpp"
 #include "../../../traits/type_traits.hpp"
 
@@ -687,13 +686,5 @@ private:
 };
 
 } // namespace ds
-
-namespace traits {
-
-template <>
-inline constexpr bool is_bigint_v<ds::bigint> = true;
-
-} // namespace traits
-
 } // namespace cp
 #endif

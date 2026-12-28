@@ -1,7 +1,6 @@
 #include <cmath>
 #include <iostream>
 #include <iomanip>
-#include "../../../traits/is_real.hpp"
 
 #ifndef CP_DS_MATH_ARITH_REAL
 #define CP_DS_MATH_ARITH_REAL
@@ -192,13 +191,6 @@ private:
 };
 
 } // namespace ds
-
-namespace traits {
-
-template <auto EPS>
-inline constexpr bool is_real_v<ds::real<EPS>> = true;
-
-} // namespace traits
 
 } // namespace cp
 #endif

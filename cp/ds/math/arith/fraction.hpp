@@ -10,7 +10,6 @@
 #include "../../../alg/math/arith/tools/parse_int.hpp"
 #include "../../../alg/math/num/continued_fraction.hpp"
 #include "../../../alg/math/num/euclid.hpp"
-#include "../../../traits/is_fraction.hpp"
 
 #ifndef CP_DS_MATH_ARITH_FRACTION
 #define CP_DS_MATH_ARITH_FRACTION

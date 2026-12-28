@@ -1,7 +1,6 @@
 #include <string>
 #include <iostream>
 #include <sstream>
-#include "../../../traits/is_float128.hpp"
 
 #ifndef CP_DS_MATH_ARITH_FLOAT128
 #define CP_DS_MATH_ARITH_FLOAT128
@@ -229,13 +228,6 @@ private:
 };
 
 } // namespace ds
-
-namespace traits {
-
-template <>
-inline constexpr bool is_float128_v<ds::float128> = true;
-
-} // namespace traits
 
 } // namespace cp
 #endif

@@ -1,7 +1,6 @@
 #include <cassert>
 #include <iostream>
 #include <tuple>
-#include "../../../traits/is_modint.hpp"
 #include "../../../alg/math/mod/mod_inverse.hpp"
 #include "../../../alg/math/num/is_prime.hpp"
 
@@ -150,13 +149,6 @@ using mint998244353  = ds::static_modint<998244353>;
 using mint1000000007 = ds::static_modint<1000000007>;
 
 } // namespace ds
-
-namespace traits {
-
-template <unsigned long long MOD>
-inline constexpr bool is_modint_v<ds::static_modint<MOD>> = true;
-
-} // namespace traits
 
 } // namespace cp
 #endif

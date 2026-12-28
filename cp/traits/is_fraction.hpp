@@ -6,8 +6,10 @@
 namespace cp {
 
 namespace ds {
+    
 template <typename Tp>
 class fraction;
+
 } // namespace ds
 
 namespace traits {
