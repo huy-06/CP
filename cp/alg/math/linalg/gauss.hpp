@@ -4,9 +4,10 @@
 #include <utility>
 #include <vector>
 
-#include "../arith/builtin/arith.hpp"
-#include "../arith/types/modint.hpp"
+#include "../builtin/arith.hpp"
+#include "../mod/modint.hpp"
 #include "../../../ds/math/linalg/matrix.hpp"
+#include "../../../traits/is_real.hpp"
 
 #ifndef CP_ALG_MATH_LINALG_GAUSS
 #define CP_ALG_MATH_LINALG_GAUSS

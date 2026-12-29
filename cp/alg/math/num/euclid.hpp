@@ -1,7 +1,7 @@
 #include <utility>
 
 #include "../../bit/countr_zero.hpp"
-#include "../arith/builtin/arith.hpp"
+#include "../builtin/arith.hpp"
 
 #ifndef CP_ALG_MATH_NUM_EUCLID
 #define CP_ALG_MATH_NUM_EUCLID

@@ -2,8 +2,8 @@
 #include <concepts>
 #include <type_traits>
 
-#ifndef CP_ALG_MATH_ARITH_BUILTIN_EXP_LOG
-#define CP_ALG_MATH_ARITH_BUILTIN_EXP_LOG
+#ifndef CP_ALG_MATH_BUILTIN_EXP_LOG
+#define CP_ALG_MATH_BUILTIN_EXP_LOG
 namespace cp {
 namespace alg {
 namespace math {

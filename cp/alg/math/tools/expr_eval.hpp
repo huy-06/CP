@@ -8,8 +8,8 @@
 #include <system_error>
 #include <type_traits>
 
-#ifndef CP_ALG_MATH_ARITH_TOOLS_EXPR_EVAL
-#define CP_ALG_MATH_ARITH_TOOLS_EXPR_EVAL
+#ifndef CP_ALG_MATH_TOOLS_EXPR_EVAL
+#define CP_ALG_MATH_TOOLS_EXPR_EVAL
 
 namespace cp {
 

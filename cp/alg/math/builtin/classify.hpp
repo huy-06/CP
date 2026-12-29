@@ -1,8 +1,8 @@
 #include <cmath>
 #include <type_traits>
 
-#ifndef CP_ALG_MATH_ARITH_BUILTIN_CLASSIFY
-#define CP_ALG_MATH_ARITH_BUILTIN_CLASSIFY
+#ifndef CP_ALG_MATH_BUILTIN_CLASSIFY
+#define CP_ALG_MATH_BUILTIN_CLASSIFY
 namespace cp {
 namespace alg {
 namespace math {

@@ -1,8 +1,8 @@
 #include "../builtin/root.hpp"
-#include "../../../../ds/math/arith/fraction.hpp"
+#include "../../../ds/math/arith/fraction.hpp"
 
-#ifndef CP_ALG_MATH_ARITH_TYPES_FRACTION
-#define CP_ALG_MATH_ARITH_TYPES_FRACTION
+#ifndef CP_ALG_MATH_ARITH_FRACTION
+#define CP_ALG_MATH_ARITH_FRACTION
 namespace cp {
 namespace alg {
 namespace math {

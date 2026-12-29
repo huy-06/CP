@@ -1,10 +1,10 @@
 #include <cmath>
 
-#include "../../../../traits/make_unsigned.hpp"
-#include "../../../../traits/type_traits.hpp"
+#include "../../../traits/make_unsigned.hpp"
+#include "../../../traits/type_traits.hpp"
 
-#ifndef CP_ALG_MATH_ARITH_BUILTIN_ARITH
-#define CP_ALG_MATH_ARITH_BUILTIN_ARITH
+#ifndef CP_ALG_MATH_BUILTIN_ARITH
+#define CP_ALG_MATH_BUILTIN_ARITH
 namespace cp {
 namespace alg {
 namespace math {

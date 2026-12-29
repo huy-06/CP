@@ -1,8 +1,8 @@
 #include <cmath>
-#include "../../../../ds/math/arith/float128.hpp"
+#include "../../../ds/math/arith/float128.hpp"
 
-#ifndef CP_ALG_MATH_ARITH_TYPES_FLOAT128
-#define CP_ALG_MATH_ARITH_TYPES_FLOAT128
+#ifndef CP_ALG_MATH_ARITH_FLOAT128
+#define CP_ALG_MATH_ARITH_FLOAT128
 namespace cp {
 namespace alg {
 namespace math {

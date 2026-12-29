@@ -1,8 +1,8 @@
 #include <cmath>
 #include <type_traits>
 
-#ifndef CP_ALG_MATH_ARITH_BUILTIN_ROOT
-#define CP_ALG_MATH_ARITH_BUILTIN_ROOT
+#ifndef CP_ALG_MATH_BUILTIN_ROOT
+#define CP_ALG_MATH_BUILTIN_ROOT
 namespace cp {
 namespace alg {
 namespace math {

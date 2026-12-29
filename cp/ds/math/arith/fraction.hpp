@@ -1,13 +1,10 @@
-#include <cctype>
-#include <cmath>
 #include <compare>
 #include <cstdio>
 #include <iostream>
 #include <limits>
-#include <string>
 
-#include "../../../alg/math/arith/tools/div_to_decimal.hpp"
-#include "../../../alg/math/arith/tools/parse_int.hpp"
+#include "../../../alg/math/tools/div_to_decimal.hpp"
+#include "../../../alg/math/tools/parse_int.hpp"
 #include "../../../alg/math/num/continued_fraction.hpp"
 #include "../../../alg/math/num/euclid.hpp"
 

@@ -2,11 +2,11 @@
 #include <cctype>
 #include <cmath>
 
-#include "../../../../ds/math/arith/int128.hpp"
-#include "../../../../traits/is_int128.hpp"
+#include "../../../ds/math/arith/int128.hpp"
+#include "../../../traits/is_int128.hpp"
 
-#ifndef CP_ALG_MATH_ARITH_TYPES_INT128
-#define CP_ALG_MATH_ARITH_TYPES_INT128
+#ifndef CP_ALG_MATH_ARITH_INT128
+#define CP_ALG_MATH_ARITH_INT128
 namespace cp {
 namespace alg {
 namespace math {

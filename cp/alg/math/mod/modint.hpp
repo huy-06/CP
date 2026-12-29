@@ -1,10 +1,10 @@
 #include <optional>
 
-#include "../../mod/sqrt_mod.hpp"
-#include "../../../../traits/is_modint.hpp"
+#include "sqrt_mod.hpp"
+#include "../../../traits/is_modint.hpp"
 
-#ifndef CP_ALG_MATH_ARITH_TYPES_MODINT
-#define CP_ALG_MATH_ARITH_TYPES_MODINT
+#ifndef CP_ALG_MATH_MOD_MODINT
+#define CP_ALG_MATH_MOD_MODINT
 namespace cp {
 namespace alg {
 namespace math {

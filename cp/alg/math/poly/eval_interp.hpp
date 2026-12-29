@@ -1,8 +1,8 @@
 #include <cassert>
 #include <vector>
 
-#include "../arith/builtin/arith.hpp"
-#include "../arith/types/modint.hpp"
+#include "../builtin/arith.hpp"
+#include "../mod/modint.hpp"
 #include "../../../ds/math/poly/polynomial.hpp"
 
 #ifndef CP_ALG_MATH_POLY_EVAL_INTERP

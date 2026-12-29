@@ -2,11 +2,11 @@
 #include <cstddef>
 #include <string>
 
-#include "../../../../traits/make_unsigned.hpp"
-#include "../../../../traits/num_traits.hpp"
+#include "../../../traits/make_unsigned.hpp"
+#include "../../../traits/num_traits.hpp"
 
-#ifndef CP_ALG_MATH_ARITH_TOOLS_PARSE_INT
-#define CP_ALG_MATH_ARITH_TOOLS_PARSE_INT
+#ifndef CP_ALG_MATH_TOOLS_PARSE_INT
+#define CP_ALG_MATH_TOOLS_PARSE_INT
 namespace cp {
 namespace alg {
 namespace math {

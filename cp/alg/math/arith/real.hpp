@@ -1,8 +1,8 @@
 #include "../builtin/arith.hpp"
-#include "../../../../ds/math/arith/real.hpp"
+#include "../../../ds/math/arith/real.hpp"
 
-#ifndef CP_ALG_MATH_ARITH_TYPES_REAL
-#define CP_ALG_MATH_ARITH_TYPES_REAL
+#ifndef CP_ALG_MATH_ARITH_REAL
+#define CP_ALG_MATH_ARITH_REAL
 namespace cp {
 namespace alg {
 namespace math {

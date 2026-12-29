@@ -9,8 +9,8 @@
 #include <vector>
 
 #include "../mod/combinatorics.hpp"
-#include "../../../alg/math/arith/builtin/arith.hpp"
-#include "../../../alg/math/arith/types/modint.hpp"
+#include "../../../alg/math/builtin/arith.hpp"
+#include "../../../alg/math/mod/modint.hpp"
 #include "../../../alg/math/poly/ntt.hpp"
 
 #ifndef CP_DS_MATH_POLY_POLYNOMIAL

@@ -11,7 +11,16 @@
 - **Không** để lẫn file code và thư mục con trong cùng một cấp.
 - Ví dụ chuẩn:
   ```text
-  cp/alg/math/arith/
+  cp/alg/math/
+  ├── arith/              # Adapter / overload theo từng kiểu DS (khớp 1-1 ds/math/arith/)
+  │   ├── bigint.hpp
+  │   ├── float128.hpp
+  │   ├── fraction.hpp
+  │   ├── int128.hpp
+  │   └── real.hpp
+  ├── mod/                # Thuật toán modulo & overload modint (khớp ds/math/mod/)
+  │   ├── modint.hpp
+  │   └── ...
   ├── builtin/            # Chỉ chứa các hàm nền cho kiểu built-in
   │   ├── arith.hpp
   │   ├── root.hpp
@@ -19,13 +28,6 @@
   │   ├── trig.hpp
   │   ├── classify.hpp
   │   └── utils.hpp
-  ├── types/              # Adapter / overload theo từng kiểu DS
-  │   ├── bigint.hpp
-  │   ├── fraction.hpp
-  │   ├── real.hpp
-  │   ├── int128.hpp
-  │   ├── float128.hpp
-  │   └── modint.hpp
   └── tools/              # Công cụ / thuật toán số học độc lập
       ├── div_to_decimal.hpp
       ├── expr_eval.hpp
@@ -60,9 +62,11 @@
 
 ### Chiều phụ thuộc chuẩn (không tạo vòng lặp)
 ```text
-alg/math/arith/types/<type>.hpp  ──►  ds/math/arith/<type>.hpp  ──►  alg/math/arith/builtin/*
-                                                                ──►  alg/math/arith/tools/*
-                                                                ──►  traits/*
+alg/math/arith/<type>.hpp  ──►  ds/math/arith/<type>.hpp  ──►  alg/math/builtin/*
+                                                           ──►  alg/math/tools/*
+                                                           ──►  traits/*
+alg/math/mod/modint.hpp     ──►  alg/math/mod/sqrt_mod.hpp
+                            ──►  traits/is_modint.hpp
 ```
 
 ---

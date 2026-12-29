@@ -1,8 +1,8 @@
 #include <cmath>
-#include "../../../../ds/math/arith/bigint.hpp"
+#include "../../../ds/math/arith/bigint.hpp"
 
-#ifndef CP_ALG_MATH_ARITH_TYPES_BIGINT
-#define CP_ALG_MATH_ARITH_TYPES_BIGINT
+#ifndef CP_ALG_MATH_ARITH_BIGINT
+#define CP_ALG_MATH_ARITH_BIGINT
 namespace cp {
 namespace alg {
 namespace math {

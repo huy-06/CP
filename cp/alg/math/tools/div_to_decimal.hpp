@@ -3,10 +3,10 @@
 
 #include "../builtin/arith.hpp"
 #include "../builtin/utils.hpp"
-#include "../../../../traits/num_traits.hpp"
+#include "../../../traits/num_traits.hpp"
 
-#ifndef CP_ALG_MATH_ARITH_TOOLS_DIV_TO_DECIMAL
-#define CP_ALG_MATH_ARITH_TOOLS_DIV_TO_DECIMAL
+#ifndef CP_ALG_MATH_TOOLS_DIV_TO_DECIMAL
+#define CP_ALG_MATH_TOOLS_DIV_TO_DECIMAL
 namespace cp {
 namespace alg {
 namespace math {

@@ -2,8 +2,8 @@
 #include <concepts>
 #include <vector>
 
-#include "../arith/builtin/arith.hpp"
-#include "../arith/types/modint.hpp"
+#include "../builtin/arith.hpp"
+#include "../mod/modint.hpp"
 #include "../../../ds/math/mod/combinatorics.hpp"
 
 #ifndef CP_ALG_MATH_POLY_LAGRANGE

@@ -1,10 +1,10 @@
 #include <cmath>
 #include <type_traits>
 
-#include "../../../../cst/real.hpp"
+#include "../../../cst/real.hpp"
 
-#ifndef CP_ALG_MATH_ARITH_BUILTIN_TRIG
-#define CP_ALG_MATH_ARITH_BUILTIN_TRIG
+#ifndef CP_ALG_MATH_BUILTIN_TRIG
+#define CP_ALG_MATH_BUILTIN_TRIG
 namespace cp {
 namespace alg {
 namespace math {
