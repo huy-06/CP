@@ -79,7 +79,7 @@ public:
 
                 if ((int) stk.size() > base) {
                     std::vector<int> bcc;
-                    while (stk.size() > base) {
+                    while ((int) stk.size() > base) {
                         bcc.push_back(stk.back());
                         stk.pop_back();
                     }

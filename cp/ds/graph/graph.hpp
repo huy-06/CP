@@ -152,11 +152,29 @@ public:
     int outdeg(int u) const {
         assert(0 <= u && u < num_vertices());
         if (!built) const_cast<graph*>(this)->build();
-        return head[u + 1] - head[u];
+        return head[u + 1] - head[u];  
     }
 
     int degree(int u) const {
         return outdeg(u);
+    }
+
+    [[nodiscard]] std::vector<int> indeg() const {
+        if (!built) const_cast<graph*>(this)->build();
+        return indeg_cnt;
+    }
+
+    [[nodiscard]] std::vector<int> outdeg() const {
+        if (!built) const_cast<graph*>(this)->build();
+        std::vector<int> res(n);
+        for (int u = 0; u < n; ++u) {
+            res[u] = head[u + 1] - head[u];
+        }
+        return res;
+    }
+
+    [[nodiscard]] std::vector<int> degree() const {
+        return outdeg();
     }
 
     edge_span adj(int u) {
