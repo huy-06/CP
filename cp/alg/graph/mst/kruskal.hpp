@@ -1,5 +1,5 @@
 #include "../../../ds/edge/weight.hpp"
-#include "../../../ds/tree/dsu/dsu.hpp"
+#include "../../../ds/tree/dsu/disjoint_set_union.hpp"
 #include "../../../ds/graph/graph.hpp"
 
 #ifndef CP_ALG_GRAPH_MST_KRUSKAL
@@ -24,13 +24,13 @@ std::pair<typename Edge::value_type, ds::graph<Edge>> kruskal(const ds::graph<Ed
     });
 
     ds::graph<edge_type> mst(n, n - 1);
-    ds::dsu d(n);
+    ds::disjoint_set_union dsu(n);
 
     value_type total = value_type{};
     int edge_count = 0;
 
     for (const auto& e : edges) {
-        if (d.merge(e.from, e.to)) {
+        if (dsu.merge(e.from, e.to)) {
             total += e.weight;
             mst.add_unedge(e);
             ++edge_count;

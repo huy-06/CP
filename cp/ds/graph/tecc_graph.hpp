@@ -1,7 +1,7 @@
 #include "graph.hpp"
 
-#ifndef CP_DS_GRAPH_TECC
-#define CP_DS_GRAPH_TECC
+#ifndef CP_DS_GRAPH_TECC_GRAPH
+#define CP_DS_GRAPH_TECC_GRAPH
 
 namespace cp {
 namespace ds {

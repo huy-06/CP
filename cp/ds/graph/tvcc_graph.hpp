@@ -1,7 +1,7 @@
 #include "graph.hpp"
 
-#ifndef CP_DS_GRAPH_TVCC
-#define CP_DS_GRAPH_TVCC
+#ifndef CP_DS_GRAPH_TVCC_GRAPH
+#define CP_DS_GRAPH_TVCC_GRAPH
 
 namespace cp {
 namespace ds {

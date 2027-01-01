@@ -2,8 +2,8 @@
 #include <algorithm>
 #include "graph.hpp"
 
-#ifndef CP_DS_GRAPH_CC
-#define CP_DS_GRAPH_CC
+#ifndef CP_DS_GRAPH_CC_GRAPH
+#define CP_DS_GRAPH_CC_GRAPH
 
 namespace cp {
 namespace ds {
